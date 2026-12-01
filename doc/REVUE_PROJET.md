@@ -6,7 +6,7 @@
 >
 > **Aucune modification de code n'a été faite.** Ce document est un constat et un plan ; chaque correction attend un GO.
 >
-> **Mise à jour du 01/12/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M7, M9, M12, D2, D3, D5, D6. Partiellement résolus : M11, D1, D4. Restent ouverts : M8, M10. Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
+> **Mise à jour du 01/12/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M7, M9, M12, D1, D2, D3, D5, D6. Partiellement résolus : M11, D4. Restent ouverts : M8, M10. Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
 
 ---
 
@@ -36,7 +36,7 @@ Les cinq priorités, dans l'ordre :
 2. **Le bouton "Traiter la prise de note" se bloque définitivement** quand le fichier de clé est absent : enchaînement de deux bugs (retour anticipé sans remise à zéro, puis plantage du failsafe sur une option Tkinter invalide). C'est exactement le scénario d'un nouvel utilisateur. ✅ Fait le 28/10/2026.
 3. **La fenêtre de contrôle fait 1100 px de haut** avec un minimum à 1000 px : sur un portable d'élève en 1366×768, le bas de la fenêtre (console, bouton Quitter) est hors écran. ✅ Fait le 30/10/2026.
 4. **Le code lit `GeminiKey.txt`, `promptodys.prompt` et écrit `reports/` dans le dossier courant**, pas dans le dossier de l'exécutable. Lancé depuis un raccourci, l'application ne trouve plus son prompt. ✅ Fait le 29/10/2026.
-5. **Le dépôt transporte des fichiers morts** : trois anciens bundles React (environ 3,5 Mo) qui gonflent l'exécutable, un `requirements.txt` en UTF-16 illisible sur GitHub, et une documentation en partie obsolète (commande d'installation incomplète, menu console disparu). 🟡 En partie fait : bundles morts supprimés, `requirements.txt` remplacé par uv, documentation corrigée (D3) ; restent les `.map` dans l'exe (D1).
+5. **Le dépôt transporte des fichiers morts** : trois anciens bundles React (environ 3,5 Mo) qui gonflent l'exécutable, un `requirements.txt` en UTF-16 illisible sur GitHub, et une documentation en partie obsolète (commande d'installation incomplète, menu console disparu). ✅ Fait : bundles morts supprimés et `.map` exclus de l'exe (D1), `requirements.txt` remplacé par uv, documentation corrigée (D3).
 
 ---
 
@@ -336,7 +336,7 @@ C'est le mécanisme utilisé partout pour revenir sur le thread Tkinter. Il fonc
 
 **Piste.** Dans la procédure de copie (section 6 d'ARCHITECTURE.md), vider `build_web/static/` avant de copier. Exclure les `.map` du spec, ils ne servent qu'au débogage dans le navigateur.
 
-**Statut : 🟡 partiellement résolu.** Les trois vieux bundles et leurs fichiers associés ont été supprimés lors de la recompilation de l'éditeur pour B9 : `build_web/static/` a été vidé avant la copie du nouveau build, et la procédure d'ARCHITECTURE.md le demande désormais. Reste à exclure les `.map` du spec.
+**Statut : ✅ résolu.** Les trois vieux bundles et leurs fichiers associés ont été supprimés lors de la recompilation de l'éditeur pour B9 : `build_web/static/` a été vidé avant la copie du nouveau build, et la procédure d'ARCHITECTURE.md le demande désormais. Le spec embarque `build_web/static/` sans les `.map` (liste `STATIC_DATAS`) : l'exe perd environ 0,8 Mo, et 3,65 Mo de moins sont extraits à chaque lancement. Les `.map` restent dans `build_web/` pour déboguer l'éditeur en développement, et les `.LICENSE.txt` du bundle restent embarqués. Le `sourceMappingURL` des bundles et `asset-manifest.json` citent toujours les `.map` : seules les DevTools, si on les ouvre dans l'exe, affichent un 404.
 
 ### D2. `requirements.txt` est en UTF-16
 
@@ -462,7 +462,7 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 
 | # | Fichier | Action | Constat |
 |---|---|---|---|
-| 1 | `PromptoDYS.spec` | 🟡 En partie fait : `('GeminiKey.txt', '.')` retiré, métadonnées Windows construites depuis `pyproject.toml`. Reste : exclure les `.map` | C1, D3 |
+| 1 | `PromptoDYS.spec` | ✅ Fait : `('GeminiKey.txt', '.')` retiré, métadonnées Windows construites depuis `pyproject.toml`, `.map` exclus | C1, D3 |
 | 2 | `askGeminiPrompto.py` | Introduire `BASE_DIR`, l'utiliser pour clé, prompt, `reports/`, `build_web/` | C2 |
 | 3 | `askGeminiPrompto.py` | Supprimer `style="Big.TButton"` ligne 1403 | B1 |
 | 4 | `askGeminiPrompto.py` | Englober `traitement_gemini()` dans un `try/finally` unique, retourner un booléen, corriger le statut ligne 1437 | B2 |
@@ -471,7 +471,7 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 | 7 | `askGeminiPrompto.py` | ✅ Fait : `--disable-web-security` retiré ; port 8080 gardé (stockage de Chrome) mais vérifié avant d'ouvrir Chrome, popup si l'ouverture échoue, état de l'éditeur suivi par les signaux de React | B5, B7 |
 | 8 | `askGeminiPrompto.py` | `http_options` avec timeout, fermeture du stream à l'abandon | B6 |
 | 9 | `askGeminiPrompto.py` | 🟡 En partie fait : imports morts, `menu_console` et compagnie, `historique_llm` retirés. `ruff` est propre (M3). Restent : `basename` sur le nom d'image ; log de clé sans extrait (depuis : `basename` fait avec M6, log de clé gardé volontairement, voir M5) | M1, M2, M3, M5, M6, M7 |
-| 10 | `build_web/static/` | 🟡 En partie fait : trois vieux bundles supprimés. Reste : exclure les `.map` du spec | D1 |
+| 10 | `build_web/static/` | ✅ Fait : trois vieux bundles supprimés, `.map` exclus par le spec | D1 |
 | 11 | `requirements.txt` | ✅ Fait : remplacé par `pyproject.toml` + `uv.lock` | D2 |
 | 12 | `README.md`, `CONTRIBUTING.md`, `BUILD_STATUS.md`, `GeminiKey.txt.template`, `promptodys.prompt` | ✅ Fait : corrections listées en D3, voir la colonne Statut | D3 |
 | 13 | Build | `pyinstaller --clean`, test sur machine sans clé, avec clé, depuis un raccourci | Validation |
@@ -519,7 +519,7 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 | M10 | 🟡 Mineur | `root.after` depuis threads | Faible | si symptôme |
 | M11 | 🟡 Partiellement résolu | `os._exit`, Chrome reste ouvert (l'éditeur est fermé avec le panneau ; `os._exit` conservé) | Faible | 1 |
 | M12 | ✅ Résolu | Effets de bord à l'import (un second ajouté : dossier du profil Chrome) (dossiers et réglage DPI déplacés dans `main()`) | Trivial | 2 |
-| D1 | 🟡 Partiellement résolu | Trois bundles React morts, `.map` dans l'exe (bundles supprimés ; `.map` toujours dans l'exe) | Trivial | 1 |
+| D1 | ✅ Résolu | Trois bundles React morts, `.map` dans l'exe (bundles supprimés, `.map` exclus par le spec) | Trivial | 1 |
 | D2 | ✅ Résolu | `requirements.txt` en UTF-16 (remplacé par uv) | Trivial | 1 |
 | D3 | ✅ Résolu | Docs obsolètes, `sv_ttk` absent de la commande d'installation, `version=` commenté (installation, README, CONTRIBUTING, README_ANTIVIRUS et prompt corrigés ; métadonnées Windows construites par le spec) | Faible | 1 |
 | D4 | 🟡 Partiellement résolu | Version dupliquée quatre fois (modèle du pied PDF via `GEMINI_MODEL`, métadonnées de l'exe tirées de `pyproject.toml` ; badge du README et CHANGELOG toujours à la main) | Faible | 3 |

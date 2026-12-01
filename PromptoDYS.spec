@@ -45,13 +45,23 @@ def windows_version_info(version):
     )
 
 
+# Bundle React sans ses source maps (.map) : elles ne servent qu'aux DevTools de Chrome,
+# et restent dans build_web/ pour déboguer en développement
+STATIC_DATAS = [
+    (os.path.join(root, name), os.path.relpath(root, SPECPATH))
+    for root, _dirs, files in os.walk(os.path.join(SPECPATH, 'build_web', 'static'))
+    for name in files
+    if not name.endswith('.map')
+]
+
+
 a = Analysis(
     ['askGeminiPrompto.py'],
     pathex=[],
     binaries=[],
     datas=[
         ('build_web/index.html', 'build_web'),
-        ('build_web/static', 'build_web/static'),
+        *STATIC_DATAS,
         ('build_web/fonts', 'build_web/fonts'),
         ('build_web/asset-manifest.json', 'build_web'),
         ('build_web/favicon.png', 'build_web'),

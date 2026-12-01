@@ -343,7 +343,7 @@ uv run pyinstaller --clean PromptoDYS.spec
 
 Le résultat est `dist/PromptoDYS.exe`. Voir aussi [README_ANTIVIRUS.md](../README_ANTIVIRUS.md).
 
-Sous Windows, le spec ajoute à l'exe ses métadonnées (version, description, copyright, visibles dans Propriétés > Détails). Il les construit lui-même à partir de la version de `pyproject.toml` : il n'y a pas de fichier de version à mettre à jour à la main.
+Sous Windows, le spec ajoute à l'exe ses métadonnées (version, description, copyright, visibles dans Propriétés > Détails). Il les construit lui-même à partir de la version de `pyproject.toml` : il n'y a pas de fichier de version à mettre à jour à la main. Le spec écarte aussi les source maps (`.map`) de `build_web/static/` : elles ne servent qu'aux DevTools de Chrome et restent dans `build_web/` pour déboguer l'éditeur en développement.
 
 ---
 
