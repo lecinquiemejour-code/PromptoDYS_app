@@ -1,4 +1,50 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
+import sys
+import tomllib
+
+from packaging.version import Version
+
+# Version de référence : celle de pyproject.toml (SPECPATH = dossier du spec, fourni par PyInstaller)
+with open(os.path.join(SPECPATH, 'pyproject.toml'), 'rb') as f:
+    VERSION = tomllib.load(f)['project']['version']  # format PEP 440, ex. 1.3.0b3
+
+
+def windows_version_info(version):
+    """Métadonnées Windows de l'exe (Propriétés > Détails), tirées de la version du projet."""
+    # Import réservé à Windows : versioninfo importe pefile, absent ailleurs
+    from PyInstaller.utils.win32.versioninfo import (
+        FixedFileInfo,
+        StringFileInfo,
+        StringStruct,
+        StringTable,
+        VarFileInfo,
+        VarStruct,
+        VSVersionInfo,
+    )
+
+    # Windows attend 4 nombres : 1.3.0b3 donne (1, 3, 0, 0), la chaîne garde le b3
+    numbers = (Version(version).release + (0, 0, 0, 0))[:4]
+    return VSVersionInfo(
+        ffi=FixedFileInfo(filevers=numbers, prodvers=numbers),
+        kids=[
+            StringFileInfo([
+                StringTable('040C04B0', [  # Français (France), Unicode
+                    StringStruct('CompanyName', 'PromptoDYS'),
+                    StringStruct('FileDescription', 'Assistant IA pour élèves DYS - Correction et amélioration de notes'),
+                    StringStruct('FileVersion', version),
+                    StringStruct('InternalName', 'PromptoDYS'),
+                    StringStruct('LegalCopyright', 'Copyright (C) 2026 lecinquiemejour - GPL v3'),
+                    StringStruct('OriginalFilename', 'PromptoDYS.exe'),
+                    StringStruct('ProductName', 'PromptoDYS'),
+                    StringStruct('ProductVersion', version),
+                ]),
+            ]),
+            VarFileInfo([VarStruct('Translation', [1036, 1200])]),  # Français, Unicode
+        ],
+    )
+
+
 a = Analysis(
     ['askGeminiPrompto.py'],
     pathex=[],
@@ -42,7 +88,8 @@ exe = EXE(
     upx_exclude=[],
     runtime_tmpdir=None,
     console=False,  # Mode fenêtré pour version finale (pas de console)
-    # version='version_info.txt',  # Métadonnées Windows pour authentification (temporairement désactivé)
+    # Métadonnées Windows (version, description) : réduisent les faux positifs antivirus
+    version=windows_version_info(VERSION) if sys.platform == 'win32' else None,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

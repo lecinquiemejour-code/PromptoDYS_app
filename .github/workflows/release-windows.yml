@@ -80,10 +80,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # Empreinte de l'exe, publiée dans les notes : l'utilisateur la compare à celle de son fichier
+          # (voir README_ANTIVIRUS.md)
+          SHA256=$(sha256sum livrable/PromptoDYS.exe | cut -d' ' -f1)
           gh release create "$GITHUB_REF_NAME" "PromptoDYS-$NOM.zip" \
             --verify-tag \
             --title "PromptoDYS $GITHUB_REF_NAME" \
             --notes "Installation : suivre [LISEZMOI.txt](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/LISEZMOI.txt), inclus dans le zip.
+
+          SHA256 de PromptoDYS.exe : \`$SHA256\` (vérification : voir [README_ANTIVIRUS.md](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/README_ANTIVIRUS.md))
 
           Changements : voir [CHANGELOG.md](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/CHANGELOG.md)" \
             --prerelease="${{ needs.build.outputs.prerelease }}"

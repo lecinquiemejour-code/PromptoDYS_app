@@ -129,8 +129,8 @@ PromptoDYS/
 │   ├── config.yaml
 │   └── static/
 ├── doc/                      # Documentation technique
-├── reports/                  # Rapports PDF générés
-└── data/                     # Données utilisateur
+├── logs/                     # Journal de l'application (promptodys.log, ignoré par Git)
+└── reports/                  # Rapports PDF générés
 ```
 
 ### Stack technologique

@@ -6,7 +6,7 @@
 >
 > **Aucune modification de code n'a été faite.** Ce document est un constat et un plan ; chaque correction attend un GO.
 >
-> **Mise à jour du 23/11/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M7, M9, M12, D2, D6. Partiellement résolus : M11, D1, D3, D4, D5. Restent ouverts : M8, M10. Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
+> **Mise à jour du 01/12/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M7, M9, M12, D2, D3, D5, D6. Partiellement résolus : M11, D1, D4. Restent ouverts : M8, M10. Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
 
 ---
 
@@ -36,7 +36,7 @@ Les cinq priorités, dans l'ordre :
 2. **Le bouton "Traiter la prise de note" se bloque définitivement** quand le fichier de clé est absent : enchaînement de deux bugs (retour anticipé sans remise à zéro, puis plantage du failsafe sur une option Tkinter invalide). C'est exactement le scénario d'un nouvel utilisateur. ✅ Fait le 28/10/2026.
 3. **La fenêtre de contrôle fait 1100 px de haut** avec un minimum à 1000 px : sur un portable d'élève en 1366×768, le bas de la fenêtre (console, bouton Quitter) est hors écran. ✅ Fait le 30/10/2026.
 4. **Le code lit `GeminiKey.txt`, `promptodys.prompt` et écrit `reports/` dans le dossier courant**, pas dans le dossier de l'exécutable. Lancé depuis un raccourci, l'application ne trouve plus son prompt. ✅ Fait le 29/10/2026.
-5. **Le dépôt transporte des fichiers morts** : trois anciens bundles React (environ 3,5 Mo) qui gonflent l'exécutable, un `requirements.txt` en UTF-16 illisible sur GitHub, et une documentation en partie obsolète (commande d'installation incomplète, menu console disparu). 🟡 En partie fait : bundles morts supprimés, `requirements.txt` remplacé par uv, installation et README corrigés ; restent les `.map` dans l'exe et une partie de la documentation (D1, D3).
+5. **Le dépôt transporte des fichiers morts** : trois anciens bundles React (environ 3,5 Mo) qui gonflent l'exécutable, un `requirements.txt` en UTF-16 illisible sur GitHub, et une documentation en partie obsolète (commande d'installation incomplète, menu console disparu). 🟡 En partie fait : bundles morts supprimés, `requirements.txt` remplacé par uv, documentation corrigée (D3) ; restent les `.map` dans l'exe (D1).
 
 ---
 
@@ -351,27 +351,27 @@ Signature d'un `pip freeze > requirements.txt` sous PowerShell 5. `pip` le lit g
 | Fichier | Problème | Statut |
 |---|---|---|
 | [README.md](../README.md) | La commande `pip install eel google-genai reportlab markdown` **oublie `sv_ttk`** : un nouveau contributeur obtient `ModuleNotFoundError` au premier lancement. Même oubli dans `README_ANTIVIRUS.md` et `BUILD_STATUS.md`. | ✅ Résolu : installation par `uv sync --locked` dans README.md et README_ANTIVIRUS.md |
-| README.md | Décrit un « menu console avec 3 options » qui n'existe plus, une structure avec `/REPORTS` et `data/` (le code écrit `reports/`, `data/` n'est utilisé nulle part), « 848 lignes » (il y en a 1 784), « Python 3.8+ » alors que le build se fait en 3.13. | 🟡 Partiel : menu console, nombre de lignes et version de Python corrigés ; la structure liste encore `data/` |
-| [CONTRIBUTING.md](../CONTRIBUTING.md) | Parle de la branche `main`, le dépôt utilise `master`. Le remote `upstream` pointe sur `ORIGINAL_OWNER/PromptoDYS`, un reste de gabarit. | ❌ À faire |
+| README.md | Décrit un « menu console avec 3 options » qui n'existe plus, une structure avec `/REPORTS` et `data/` (le code écrit `reports/`, `data/` n'est utilisé nulle part), « 848 lignes » (il y en a 1 784), « Python 3.8+ » alors que le build se fait en 3.13. | ✅ Résolu : menu console, nombre de lignes et version de Python corrigés, `data/` retiré de la structure |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Parle de la branche `main`, le dépôt utilise `master`. Le remote `upstream` pointe sur `ORIGINAL_OWNER/PromptoDYS`, un reste de gabarit. | ✅ Résolu : `master`, clone du fork et `upstream` vers `lecinquiemejour-code/PromptoDYS_app` (l'éditeur, lui, garde `main`) |
 | `BUILD_STATUS.md` | Décrivait un problème Python 3.10.0 résolu depuis, et contredisait `BUILD_v1.2.0_SUCCESS.md`. | ✅ Supprimé |
 | `BUILD_v1.2.0_SUCCESS.md` | Compte rendu du build local de la v1.2.0 (janvier 2026) : Python 3.13, taille et hash d'un exe qui n'est plus distribué, `prompto.dys` personnalisable, métadonnées Windows annoncées mais désactivées dans le spec, cases « à tester » jamais cochées. Le build passe désormais par la CI. | ✅ Supprimé (historique dans CHANGELOG.md et git) |
-| [README_ANTIVIRUS.md](../README_ANTIVIRUS.md) | Lien VirusTotal « [À ajouter après build] » depuis janvier. | ❌ À faire |
+| [README_ANTIVIRUS.md](../README_ANTIVIRUS.md) | Lien VirusTotal « [À ajouter après build] » depuis janvier. | ✅ Résolu : le hash SHA256 de chaque version est calculé par le workflow de release et écrit dans les notes de la Release ; le README y renvoie (au lieu du hash de la 1.2.0) et explique la vérification sur VirusTotal |
 | `.env.template` | Le nom suggère un fichier `.env`, c'est en fait le gabarit de `GeminiKey.txt`. `GeminiKey.example.txt` serait plus clair. | ✅ Résolu : renommé en [GeminiKey.txt.template](../GeminiKey.txt.template), visible même avec les extensions masquées dans Windows, et livré avec la notice [LISEZMOI.txt](../LISEZMOI.txt) |
-| [CHANGELOG.md](../CHANGELOG.md) 1.2.0 | Annonce « Métadonnées Windows complètes », mais la ligne `version='version_info.txt'` est **commentée** dans le spec. L'exe n'a donc pas de métadonnées, ce qui aggrave les faux positifs antivirus que le même changelog prétend réduire. | ❌ À faire |
-| [promptodys.prompt](../promptodys.prompt) | Accolade `}` orpheline ligne 28 (le bloc `{` ouvert ligne 2 est déjà fermé ligne 6), « faire » pour « faite », « a colorer », « meme ». Gemini s'en accommode, mais c'est le cerveau pédagogique du produit. | 🟡 Partiel : accolade orpheline et « faite » corrigés (commit `564d873`) ; restent « a colorer » et « meme » |
+| [CHANGELOG.md](../CHANGELOG.md) 1.2.0 | Annonce « Métadonnées Windows complètes », mais la ligne `version='version_info.txt'` est **commentée** dans le spec. L'exe n'a donc pas de métadonnées, ce qui aggrave les faux positifs antivirus que le même changelog prétend réduire. | ✅ Résolu : le spec construit les métadonnées sous Windows à partir de la version de `pyproject.toml` (table de textes en français), `version_info.txt` est supprimé |
+| [promptodys.prompt](../promptodys.prompt) | Accolade `}` orpheline ligne 28 (le bloc `{` ouvert ligne 2 est déjà fermé ligne 6), « faire » pour « faite », « a colorer », « meme ». Gemini s'en accommode, mais c'est le cerveau pédagogique du produit. | ✅ Résolu : accolade orpheline et « faite » corrigés (commit `564d873`), puis « à colorer » et « même » |
 
 ### D4. Le numéro de version est dupliqué à quatre endroits
 
 `__version__` dans le code, le badge du README, `version_info.txt` et le CHANGELOG. Rien ne les relie. Le `__version__` du code n'est d'ailleurs lu nulle part (il pourrait au moins apparaître dans le titre de la fenêtre et dans le pied du rapport PDF, qui affiche en dur « Gemini 3.8 Flash »).
 
-**Statut : 🟡 partiellement résolu.** Le pied du rapport PDF affiche maintenant la constante `GEMINI_MODEL` au lieu d'un nom de modèle en dur. La constante `__version__`, jamais lue, a été supprimée. La version de référence est celle de `pyproject.toml`, que le workflow de release compare au tag. Restent dupliqués à la main : le badge du README, `version_info.txt` (désactivé dans le spec) et le CHANGELOG.
+**Statut : 🟡 partiellement résolu.** Le pied du rapport PDF affiche maintenant la constante `GEMINI_MODEL` au lieu d'un nom de modèle en dur. La constante `__version__`, jamais lue, a été supprimée. La version de référence est celle de `pyproject.toml`, que le workflow de release compare au tag. Les métadonnées Windows de l'exe sont construites par le spec à partir de cette version (`version_info.txt` supprimé, voir D3). Restent dupliqués à la main : le badge du README et le CHANGELOG.
 
 ### D5. Fichiers volumineux dans le dépôt et à sa racine
 
 - Le PDF « Procédure complète - Création d'un exécutable PyInstaller » (946 Ko) est versionné. Il doublonne ARCHITECTURE.md section 6 et les deux fichiers BUILD_*.
 - Deux archives de 39 et 45 Mo et un `build backup 290825.zip` vivent à la racine du projet (ignorés par git, mais synchronisés par Dropbox). Leur place est dans une release GitHub.
 
-**Statut : 🟡 partiellement résolu.** Les archives zip ne sont plus à la racine du projet, et les livrables sont désormais publiés en Release GitHub par le workflow [release-windows.yml](../.github/workflows/release-windows.yml). Le PDF de procédure est toujours versionné.
+**Statut : ✅ résolu.** Les archives zip ne sont plus à la racine du projet, et les livrables sont désormais publiés en Release GitHub par le workflow [release-windows.yml](../.github/workflows/release-windows.yml). Le PDF de procédure, entièrement obsolète (`prompt.md`, `pip`, ancien `find_web_folder`), est supprimé : la procédure à jour est dans ARCHITECTURE.md §6 et CONTRIBUTING.md.
 
 ### D6. Aucun test automatisé
 
@@ -462,7 +462,7 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 
 | # | Fichier | Action | Constat |
 |---|---|---|---|
-| 1 | `PromptoDYS.spec` | 🟡 En partie fait : `('GeminiKey.txt', '.')` retiré. Restent : réactiver `version='version_info.txt'`, exclure les `.map` | C1, D3 |
+| 1 | `PromptoDYS.spec` | 🟡 En partie fait : `('GeminiKey.txt', '.')` retiré, métadonnées Windows construites depuis `pyproject.toml`. Reste : exclure les `.map` | C1, D3 |
 | 2 | `askGeminiPrompto.py` | Introduire `BASE_DIR`, l'utiliser pour clé, prompt, `reports/`, `build_web/` | C2 |
 | 3 | `askGeminiPrompto.py` | Supprimer `style="Big.TButton"` ligne 1403 | B1 |
 | 4 | `askGeminiPrompto.py` | Englober `traitement_gemini()` dans un `try/finally` unique, retourner un booléen, corriger le statut ligne 1437 | B2 |
@@ -473,7 +473,7 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 | 9 | `askGeminiPrompto.py` | 🟡 En partie fait : imports morts, `menu_console` et compagnie, `historique_llm` retirés. `ruff` est propre (M3). Restent : `basename` sur le nom d'image ; log de clé sans extrait (depuis : `basename` fait avec M6, log de clé gardé volontairement, voir M5) | M1, M2, M3, M5, M6, M7 |
 | 10 | `build_web/static/` | 🟡 En partie fait : trois vieux bundles supprimés. Reste : exclure les `.map` du spec | D1 |
 | 11 | `requirements.txt` | ✅ Fait : remplacé par `pyproject.toml` + `uv.lock` | D2 |
-| 12 | `README.md`, `CONTRIBUTING.md`, `BUILD_STATUS.md`, `GeminiKey.txt.template`, `promptodys.prompt` | 🟡 En partie fait : corrections listées en D3, voir la colonne Statut | D3 |
+| 12 | `README.md`, `CONTRIBUTING.md`, `BUILD_STATUS.md`, `GeminiKey.txt.template`, `promptodys.prompt` | ✅ Fait : corrections listées en D3, voir la colonne Statut | D3 |
 | 13 | Build | `pyinstaller --clean`, test sur machine sans clé, avec clé, depuis un raccourci | Validation |
 
 ### Lot 2 : tests sur les fonctions pures (une demi-session)
@@ -521,7 +521,7 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 | M12 | ✅ Résolu | Effets de bord à l'import (un second ajouté : dossier du profil Chrome) (dossiers et réglage DPI déplacés dans `main()`) | Trivial | 2 |
 | D1 | 🟡 Partiellement résolu | Trois bundles React morts, `.map` dans l'exe (bundles supprimés ; `.map` toujours dans l'exe) | Trivial | 1 |
 | D2 | ✅ Résolu | `requirements.txt` en UTF-16 (remplacé par uv) | Trivial | 1 |
-| D3 | 🟡 Partiellement résolu | Docs obsolètes, `sv_ttk` absent de la commande d'installation, `version=` commenté (installation et README corrigés ; restent CONTRIBUTING, VirusTotal, `version=`) | Faible | 1 |
-| D4 | 🟡 Partiellement résolu | Version dupliquée quatre fois (modèle du pied PDF via `GEMINI_MODEL` ; version toujours dupliquée) | Faible | 3 |
-| D5 | 🟡 Partiellement résolu | Archives et PDF lourds dans le dépôt ou à la racine (archives retirées ; PDF toujours versionné) | Trivial | 1 |
+| D3 | ✅ Résolu | Docs obsolètes, `sv_ttk` absent de la commande d'installation, `version=` commenté (installation, README, CONTRIBUTING, README_ANTIVIRUS et prompt corrigés ; métadonnées Windows construites par le spec) | Faible | 1 |
+| D4 | 🟡 Partiellement résolu | Version dupliquée quatre fois (modèle du pied PDF via `GEMINI_MODEL`, métadonnées de l'exe tirées de `pyproject.toml` ; badge du README et CHANGELOG toujours à la main) | Faible | 3 |
+| D5 | ✅ Résolu | Archives et PDF lourds dans le dépôt ou à la racine (archives retirées, PDF obsolète supprimé) | Trivial | 1 |
 | D6 | ✅ Résolu | Aucun test (pytest installé, tests de l'import et des fonctions pures) | Faible | 2 |

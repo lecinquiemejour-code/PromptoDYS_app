@@ -130,18 +130,18 @@ En participant à ce projet, vous acceptez de maintenir un environnement respect
 ### 1. Fork et clone
 
 ```bash
-# Fork via GitHub UI, puis:
-git clone https://github.com/lecinquiemejour-code/PromptoDYS_app.git
-cd PromptoDYS
-git remote add upstream https://github.com/ORIGINAL_OWNER/PromptoDYS.git
+# Fork via GitHub UI, puis cloner votre fork :
+git clone https://github.com/<votre-compte>/PromptoDYS_app.git
+cd PromptoDYS_app
+git remote add upstream https://github.com/lecinquiemejour-code/PromptoDYS_app.git
 ```
 
 ### 2. Créer une branche
 
 ```bash
-# Mettre à jour main
-git checkout main
-git pull upstream main
+# Mettre à jour master (la branche principale de ce dépôt)
+git checkout master
+git pull upstream master
 
 # Créer une branche feature
 git checkout -b feature/ma-super-feature

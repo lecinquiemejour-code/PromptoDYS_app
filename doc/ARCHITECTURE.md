@@ -325,8 +325,8 @@ flowchart LR
 
 ### Procédure quand l'éditeur change
 
-1. Dans `CascadeProjects/editor` : modifier les sources, puis `npm run build`.
-2. Vider `build_web/static/`, puis copier le contenu de `build/` dans `PythonProjects/PromptoDYS/build_web/`. Sans ce nettoyage, les anciens bundles s'accumulent : ils partent dans l'exécutable et Eel les parcourt au démarrage.
+1. Dans le dépôt voisin `promptoDYS_editor` (branche principale `main`) : modifier les sources, puis `npm run build`.
+2. Vider `build_web/static/`, puis copier le contenu de `build/` dans `build_web/` du dépôt `PromptoDYS_app` (branche principale `master`). Sans ce nettoyage, les anciens bundles s'accumulent : ils partent dans l'exécutable et Eel les parcourt au démarrage.
 3. Vérifier que `build_web/index.html` référence bien le nouveau bundle `main.<hash>.js`.
 4. Commiter dans **les deux** dépôts.
 
@@ -342,6 +342,8 @@ uv run pyinstaller --clean PromptoDYS.spec
 ```
 
 Le résultat est `dist/PromptoDYS.exe`. Voir aussi [README_ANTIVIRUS.md](../README_ANTIVIRUS.md).
+
+Sous Windows, le spec ajoute à l'exe ses métadonnées (version, description, copyright, visibles dans Propriétés > Détails). Il les construit lui-même à partir de la version de `pyproject.toml` : il n'y a pas de fichier de version à mettre à jour à la main.
 
 ---
 

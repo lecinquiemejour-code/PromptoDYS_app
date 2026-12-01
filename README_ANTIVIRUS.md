@@ -14,12 +14,7 @@
 
 ### Méthode 1 : Vérification par hash SHA256
 
-Chaque version de PromptoDYS possède un hash SHA256 unique qui garantit son intégrité :
-
-**Version 1.2.0 - Hash SHA256 :**
-```
-c910ada541813ca2d46588c6bf789df364fa78f4ee2173d8badc54fa02ad1dfc
-```
+Chaque version de PromptoDYS possède un hash SHA256 unique qui garantit son intégrité. Il est indiqué dans les notes de la version, sur la page des [Releases](https://github.com/lecinquiemejour-code/PromptoDYS_app/releases) (ligne « SHA256 de PromptoDYS.exe »).
 
 **Comment vérifier sur Windows :**
 ```powershell
@@ -27,14 +22,15 @@ c910ada541813ca2d46588c6bf789df364fa78f4ee2173d8badc54fa02ad1dfc
 certutil -hashfile PromptoDYS.exe SHA256
 ```
 
-Le hash affiché doit correspondre EXACTEMENT au hash ci-dessus.
+Le hash affiché doit correspondre EXACTEMENT à celui des notes de la version que vous avez téléchargée.
 
-### Méthode 2 : Rapport VirusTotal
+### Méthode 2 : Analyse VirusTotal
 
-Consultez le rapport VirusTotal complet pour cette version :
-- **Lien VirusTotal** : [À ajouter après build]
+[VirusTotal](https://www.virustotal.com) analyse un fichier avec plus de 70 antivirus. La plupart marqueront PromptoDYS comme **sûr**.
 
-VirusTotal analyse le fichier avec 70+ antivirus. La plupart le marqueront comme **sûr**.
+1. Ouvrir https://www.virustotal.com
+2. Onglet **Search** : coller le hash SHA256 de la version, pour voir le rapport si le fichier a déjà été analysé
+3. Sinon, onglet **File** : déposer `PromptoDYS.exe` pour lancer l'analyse
 
 ---
 
