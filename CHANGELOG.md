@@ -10,6 +10,17 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 
 ## [Non publié]
 
+### Prévu
+- Tests d'intégration
+- Support export DOCX
+- Mode offline avec cache local
+- Tableau de bord statistiques élèves
+- Interface professeurs
+
+---
+
+## [1.3.0b4] - 2026-12-01
+
 ### Ajouté
 - Journal de l'application dans `logs/promptodys.log`, à côté de l'exécutable : tous les messages, y compris les détails de diagnostic et les erreurs avec leur origine (traceback). Au-delà de 1 Mo, le fichier est renommé et un nouveau commence ; les trois précédents sont gardés. C'est le fichier à joindre pour signaler un problème
 - Métadonnées Windows de l'exécutable (version, description, copyright), visibles dans Propriétés > Détails. Annoncées en 1.2.0, elles étaient en fait désactivées. Le spec les construit à partir de la version de `pyproject.toml`, et `version_info.txt` est supprimé
@@ -31,13 +42,6 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - Le rapport PDF perdait les logs des étapes 5 à 8 du traitement, et même le « Contenu récupéré » de l'étape 3
 - Dans la console, la réponse de Gemini était coupée au milieu des mots, une ligne par morceau reçu, depuis le 8 janvier 2026. Elle s'écrit de nouveau d'un seul tenant
 - Dans l'exécutable, les erreurs imprévues n'étaient visibles que dans la console du panneau, et perdues à sa fermeture. Elles sont enregistrées dans le journal, avec leur traceback
-
-### Prévu
-- Tests d'intégration
-- Support export DOCX
-- Mode offline avec cache local
-- Tableau de bord statistiques élèves
-- Interface professeurs
 
 ---
 
