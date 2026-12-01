@@ -25,8 +25,8 @@ PromptoDYS est composé de deux projets indépendants, hébergés sur deux dép�
 
 | Projet | Rôle | Dépôt | Dossier local |
 |---|---|---|---|
-| **PromptoDYS_app** | Application Python : panneau de contrôle, appel à Gemini, rapports PDF, sauvegarde sur disque. Contient le bundle React **compilé**. | https://github.com/lecinquiemejour-code/PromptoDYS_app | `PythonProjects/PromptoDYS` |
-| **promptoDYS_editor** | Éditeur React accessible aux dyslexiques. Contient les **sources** React. | https://github.com/lecinquiemejour-code/promptoDYS_editor | `CascadeProjects/editor` |
+| **PromptoDYS_app** | Application Python : panneau de contrôle, appel à Gemini, rapports PDF, sauvegarde sur disque. Contient le bundle React **compilé**. | https://github.com/lecinquiemejour-code/PromptoDYS_app | `PromptoDYS_app` |
+| **promptoDYS_editor** | Éditeur React accessible aux dyslexiques. Contient les **sources** React. | https://github.com/lecinquiemejour-code/promptoDYS_editor | `promptoDYS_editor`, voisin du précédent |
 
 L'application Python ne contient pas le code source de l'éditeur, seulement sa version compilée dans `build_web/`. Voir la section 6 pour la chaîne de fabrication.
 
