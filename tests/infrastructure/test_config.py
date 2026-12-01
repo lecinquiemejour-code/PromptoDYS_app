@@ -39,8 +39,6 @@ def test_read_api_key_raises_if_file_is_missing(tmp_path, monkeypatch):
 
 def test_find_web_folder_finds_build_web():
     """En développement, build_web/ est trouvé à la racine du dépôt."""
-    if not os.path.isfile(os.path.join(config.APP_DIR, "build_web", "index.html")):
-        pytest.skip("build_web/ absent de ce poste")
     assert config.find_web_folder() == os.path.join(config.APP_DIR, "build_web")
 
 
