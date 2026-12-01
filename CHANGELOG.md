@@ -12,6 +12,8 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 
 ### Ajouté
 - Journal de l'application dans `logs/promptodys.log`, à côté de l'exécutable : tous les messages, y compris les détails de diagnostic et les erreurs avec leur origine (traceback). Au-delà de 1 Mo, le fichier est renommé et un nouveau commence ; les trois précédents sont gardés. C'est le fichier à joindre pour signaler un problème
+- Métadonnées Windows de l'exécutable (version, description, copyright), visibles dans Propriétés > Détails. Annoncées en 1.2.0, elles étaient en fait désactivées. Le spec les construit à partir de la version de `pyproject.toml`, et `version_info.txt` est supprimé
+- Les notes de chaque Release GitHub donnent l'empreinte SHA256 de `PromptoDYS.exe`, pour vérifier le fichier téléchargé
 
 ### Modifié
 - Les messages ont quatre niveaux, reconnaissables à leur émoji : ❌ erreur (échec, ou donnée de l'élève perdue), ⚠️ avertissement (résultat dégradé, rien de perdu), information (tout autre émoji) et 🔍 diagnostic. Plusieurs erreurs signalées comme de simples informations sont devenues des erreurs
@@ -19,9 +21,13 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - La section des logs du rapport PDF contient toutes les étapes du traitement, de 1 à 9 (extraction, injection, jetons compris), sans le flux de Gemini, qui a sa propre section
 - La console du panneau garde les 2 000 dernières lignes : elle ne grossit plus sans limite au fil des traitements
 - Quand Gemini est surchargé (erreur 503) ou que le quota de la clé est épuisé (erreur 429, `RESOURCE_EXHAUSTED`), la console affiche un message clair en français au lieu de la réponse technique de Gemini, en anglais. Cette réponse reste dans le journal `logs/promptodys.log`
+- L'exécutable est plus léger (environ 0,8 Mo, et 3,6 Mo de moins extraits à chaque lancement) : il n'embarque plus les source maps (`.map`) de l'éditeur, qui ne servent qu'au débogage dans Chrome
+- `README_ANTIVIRUS.md` renvoie à l'empreinte donnée dans les notes de la Release, au lieu de celle de la 1.2.0, et explique comment vérifier l'exe sur VirusTotal
+- Documentation : `CONTRIBUTING.md` utilise la branche `master` et le vrai dépôt `upstream`. Le PDF « Procédure complète - Création d'un exécutable PyInstaller », obsolète, est supprimé : la procédure à jour est dans `doc/ARCHITECTURE.md` et `CONTRIBUTING.md`
 - Interne : `print`, `log_message()`, `report_logs` et la redirection de stdout et stderr vers la console sont remplacés par le module `logging` (`promptodys/infrastructure/logs.py`). La règle ruff `T20` interdit `print()`
 
 ### Corrigé
+- Deux fautes dans le prompt envoyé à Gemini (« au même endroit », « le titre à colorer »)
 - Le rapport PDF perdait les logs des étapes 5 à 8 du traitement, et même le « Contenu récupéré » de l'étape 3
 - Dans la console, la réponse de Gemini était coupée au milieu des mots, une ligne par morceau reçu, depuis le 8 janvier 2026. Elle s'écrit de nouveau d'un seul tenant
 - Dans l'exécutable, les erreurs imprévues n'étaient visibles que dans la console du panneau, et perdues à sa fermeture. Elles sont enregistrées dans le journal, avec leur traceback
