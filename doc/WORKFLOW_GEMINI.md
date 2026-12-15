@@ -262,7 +262,9 @@ Si la note corrigée est vide, rien n'est ajouté, et l'étape 7 signale qu'il n
 
 ### Nettoyage des marqueurs `__BOLD_n__`
 
-Le convertisseur Markdown de l'éditeur protège temporairement le gras avec des marqueurs `__BOLD_0__`, `__BOLD_1__`, etc. Il arrive que Gemini voie ces marqueurs dans la note d'origine et les reproduise. Côté Python, `replace_bold_markers()` les remplace par des séparateurs `---`. Elle est appelée par `extract_note_content()` et par le générateur PDF (`nettoyer_html_tags()`), qui indiquent chacun dans un log combien de marqueurs ont été remplacés.
+L'éditeur protégeait temporairement le gras avec des marqueurs `__BOLD_0__`, `__BOLD_1__`, etc., et en laissait fuir un quand un gras était à l'intérieur d'un italique. Gemini voyait alors ces marqueurs dans la note d'origine et les reproduisait. Côté Python, `replace_bold_markers()` les remplace par des séparateurs `---`. Elle est appelée par `extract_note_content()` et par le générateur PDF (`clean_html_tags()`), qui indiquent chacun dans un log combien de marqueurs ont été remplacés.
+
+La source est corrigée dans l'éditeur (branche `fix/math-asterisks`) : ce nettoyage sera retiré une fois le nouveau bundle copié dans `build_web/` (constat M13 de [REVUE_PROJET.md](REVUE_PROJET.md)).
 
 ### Injection
 

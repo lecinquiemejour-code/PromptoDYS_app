@@ -6,7 +6,7 @@
 >
 > **Aucune modification de code n'a été faite.** Ce document est un constat et un plan ; chaque correction attend un GO.
 >
-> **Mise à jour du 15/12/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M9, M12, D1, D2, D3, D5, D6. Partiellement résolus : M11, D4. Reste ouvert : M10. Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
+> **Mise à jour du 15/12/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M9, M12, D1, D2, D3, D5, D6. Partiellement résolus : M11, D4. Restent ouverts : M10, M13 (ajouté le 15/12/2026). Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
 
 ---
 
@@ -329,6 +329,18 @@ C'est le mécanisme utilisé partout pour revenir sur le thread Tkinter. Il fonc
 
 **Statut : ✅ résolu.** Au niveau du module, `PROMPTO_DOCS_DIR` et `CHROME_PROFILE_DIR` ne font plus que calculer un chemin. `main()` crée les deux dossiers à côté de `reports/` et les annonce avec `log_message`. L'appel Windows `SetProcessDpiAwareness`, qui modifiait un réglage de tout le processus dès l'import, est lui aussi déplacé au début de `main()`, toujours avant la création de la fenêtre Tk. Le test `tests/test_import.py` vérifie que l'import ne crée aucun dossier PromptoDYS.
 
+### M13. Le nettoyage des marqueurs `__BOLD_n__` soigne un bug de l'éditeur
+
+*Ajouté le 15/12/2026, en corrigeant le constat E2 de l'éditeur.*
+
+`note.replace_bold_markers()` remplace chaque `__BOLD_n__` par un séparateur `---`, à l'extraction de la réponse de Gemini (`extract_note_content()`) et dans le PDF (`pdf_report.clean_html_tags()`). Ces marqueurs venaient de `cleanIsolatedAsterisks`, dans l'éditeur : pour supprimer les `*` isolées, elle mettait le gras et l'italique de côté sous des marqueurs, mais un gras à l'intérieur d'un italique n'était pas restauré. `*voir **page 3** ici*` devenait `*voir __BOLD_0__ ici*` dans l'éditeur, puis dans la note d'origine envoyée à Gemini, qui le recopiait.
+
+Le nettoyage Python ne récupère rien : le texte en gras est déjà perdu, et un `---` le remplace au milieu de la phrase.
+
+**Piste.** La source est corrigée dans l'éditeur (branche `fix/math-asterisks` de `promptoDYS_editor`, constat E2 de `doc/REVUE_EDITEUR.md`) : `cleanIsolatedAsterisks` est remplacée par `cleanBlankLines`, qui ne crée plus de marqueurs. Une fois ce bundle copié dans `build_web/`, retirer `replace_bold_markers()`, ses deux appels, ses deux tests (`tests/domain/test_note.py`, `tests/infrastructure/test_pdf_report.py`) et le paragraphe « Nettoyage des marqueurs `__BOLD_n__` » de `doc/WORKFLOW_GEMINI.md`.
+
+**Statut : ouvert**, en attente du nouveau bundle de l'éditeur.
+
 ---
 
 ## 6. Dépôt, build et documentation
@@ -528,6 +540,7 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 | M10 | 🟡 Mineur | `root.after` depuis threads | Faible | si symptôme |
 | M11 | 🟡 Partiellement résolu | `os._exit`, Chrome reste ouvert (l'éditeur est fermé avec le panneau ; `os._exit` conservé) | Faible | 1 |
 | M12 | ✅ Résolu | Effets de bord à l'import (un second ajouté : dossier du profil Chrome) (dossiers et réglage DPI déplacés dans `main()`) | Trivial | 2 |
+| M13 | 🟡 Mineur | Nettoyage `__BOLD_n__` qui soigne un bug de l'éditeur (source corrigée dans l'éditeur, nettoyage à retirer après mise à jour de `build_web/`) | Trivial | après `build_web/` |
 | D1 | ✅ Résolu | Trois bundles React morts, `.map` dans l'exe (bundles supprimés, `.map` exclus par le spec) | Trivial | 1 |
 | D2 | ✅ Résolu | `requirements.txt` en UTF-16 (remplacé par uv) | Trivial | 1 |
 | D3 | ✅ Résolu | Docs obsolètes, `sv_ttk` absent de la commande d'installation, `version=` commenté (installation, README, CONTRIBUTING, README_ANTIVIRUS et prompt corrigés ; métadonnées Windows construites par le spec) | Faible | 1 |
