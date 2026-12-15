@@ -25,6 +25,7 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - Rapport PDF : les multiplications écrites avec `*` (`a*b*c`, `2 * 3`, `$x*y*z$`) gardent leurs étoiles au lieu de passer en italique
 - Éditeur : les étoiles des calculs et des formules ne sont plus supprimées ni changées en italique (`5 * 3` devenait `5  3`, `$a*b*c$` n'était plus rendue comme formule)
 - Éditeur : une note contenant deux étoiles (`2*3*4`) n'est plus envoyée à l'IA en HTML brut, qui se retrouvait affiché tel quel dans la note d'origine
+- Éditeur : une note collée garde les lignes vides qui séparent ses parties, dans la note envoyée à l'IA et dans la note d'origine
 
 ---
 
