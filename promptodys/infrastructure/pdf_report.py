@@ -3,6 +3,9 @@
 Le contenu est assemblé en Markdown par le domaine (report.build_report_markdown), puis reparsé ici
 ligne à ligne pour obtenir les éléments ReportLab. Ce reparsage est provisoire : R8 prévoit de
 construire les éléments directement depuis les données.
+
+Le PDF est en Helvetica. Pour un caractère qui manque à Helvetica et à ses polices de secours (Symbol,
+ZapfDingbats), ReportLab dessine un carré noir : les émojis sont donc retirés.
 """
 
 import logging
@@ -21,6 +24,19 @@ from promptodys.infrastructure import config
 
 _logger = logging.getLogger(__name__)
 
+# Émojis et caractères invisibles qui les assemblent (sélecteurs de variante, liaison, touche, drapeaux).
+# Les flèches (U+2190-21FF) et les opérateurs mathématiques (U+2200-22FF), que Symbol affiche, restent.
+_EMOJI_PATTERN = re.compile(
+    "["
+    "\U0001f000-\U0001faff"  # pictogrammes, visages, drapeaux, teintes de peau
+    "\u2600-\u27bf"  # symboles divers et dingbats (✅ ❌ ⛔ ⚠ ✂)
+    "\u2b00-\u2bff"  # ⭐ ⬆...
+    "\u231a\u231b\u2328\u23cf\u23e9-\u23f3\u23f8-\u23fa"  # émojis du bloc technique (⏳ ⌛)
+    "\ufe0e\ufe0f\u200d\u20e3"
+    "\U000e0020-\U000e007f"
+    "]"
+)
+
 _BOLD_PATTERN = re.compile(r"\*\*([^*]+)\*\*")
 _ITALIC_PATTERN = re.compile(r"\*([^*]+)\*")
 
@@ -36,8 +52,7 @@ def clean_html_tags(text: str) -> str:
     text = re.sub(r"<span[^>]*>", "", text)
     text = re.sub(r"</span>", "", text)
 
-    # Supprimer seulement les émojis problématiques pour reportlab
-    text = re.sub(r"[🎉🎯🔧📊📝📄✅❌⚙️🚀🔍✂️✏️🧠🔢💾🎮📋💡🤖📖🔗🪟📁⏳🔄💭]", "", text)
+    text = _EMOJI_PATTERN.sub("", text)
 
     # Nettoyer les caractères spéciaux
     text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

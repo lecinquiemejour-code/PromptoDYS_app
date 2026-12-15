@@ -94,3 +94,16 @@ def test_puce_avec_gras():
 def test_titre_avec_gras():
     """Le gras s'applique aussi dans les titres."""
     assert _paragraphs("## **Important**") == [("CustomHeading1", "<b>Important</b>")]
+
+
+def test_clean_html_tags_supprime_tous_les_emojis():
+    """Tout émoji disparaît, y compris le 😉 du prompt, ceux des logs, et les caractères invisibles qui les
+    assemblent (sélecteur de variante U+FE0F, teinte de peau, drapeau) : Helvetica en ferait des carrés noirs."""
+    resultat = pdf_report.clean_html_tags("erreurs ! 😉 🟢 ⛔ ⏳ ⚠️ 🖼️ 👍🏽 🇫🇷")
+    assert resultat.split() == ["erreurs", "!"]
+
+
+def test_clean_html_tags_garde_fleches_symboles_maths_et_accents():
+    """Les caractères qu'Helvetica affiche (flèches, maths, accents) ne sont pas pris pour des émojis."""
+    texte = "→ π √ ≤ ≥ × ÷ ∞ é è à ç œ « » … – —"
+    assert pdf_report.clean_html_tags(texte) == texte
