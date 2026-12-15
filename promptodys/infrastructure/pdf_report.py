@@ -37,6 +37,9 @@ _EMOJI_PATTERN = re.compile(
     "]"
 )
 
+# Clôture d'un bloc à rendre tel quel : ``` (Gemini) ou ~~~ (sections brutes du rapport)
+_FENCE_PATTERN = re.compile(r"^(```|~~~)")
+
 _BOLD_PATTERN = re.compile(r"\*\*([^*]+)\*\*")
 _ITALIC_PATTERN = re.compile(r"\*([^*]+)\*")
 
@@ -72,6 +75,17 @@ def _inline_markup(text: str) -> str:
     """Gras (**texte**) puis italique (*texte*) en balises reportlab."""
     text = _BOLD_PATTERN.sub(r"<b>\1</b>", text)
     return _ITALIC_PATTERN.sub(r"<i>\1</i>", text)
+
+
+def _verbatim_paragraph(lines: list[str], style: ParagraphStyle) -> Paragraph | None:
+    """Les lignes d'un bloc brut en un seul paragraphe, donc un seul cadre, retours à la ligne gardés.
+    Les lignes vides du début et de la fin sont retirées ; None si le bloc est vide."""
+    cleaned = [clean_html_tags(line.rstrip()) for line in lines]
+    while cleaned and not cleaned[0].strip():
+        cleaned.pop(0)
+    while cleaned and not cleaned[-1].strip():
+        cleaned.pop()
+    return Paragraph("<br/>".join(cleaned), style) if cleaned else None
 
 
 def markdown_to_flowables(markdown: str) -> list[Flowable]:
@@ -141,25 +155,29 @@ def markdown_to_flowables(markdown: str) -> list[Flowable]:
 
     # Parsing simple du Markdown
     flowables: list[Flowable] = []
-    in_code_block = False
+    # Bloc brut (``` ou ~~~) : sa clôture, None hors bloc, et ses lignes. Seule la même clôture le ferme.
+    open_fence: str | None = None
+    block_lines: list[str] = []
 
     for original_line in markdown.split("\n"):
         line = original_line.strip()
+        fence = _FENCE_PATTERN.match(line)
 
-        if not line and not in_code_block:
+        if open_fence is not None:
+            if fence and fence.group(1) == open_fence:
+                if paragraph := _verbatim_paragraph(block_lines, code_style):
+                    flowables.append(paragraph)
+                open_fence, block_lines = None, []
+            else:
+                block_lines.append(original_line)
+            continue
+
+        if not line:
             flowables.append(Spacer(1, 4))
             continue
 
-        # Gestion des blocs de code (```)
-        if line.startswith("```"):
-            in_code_block = not in_code_block
-            continue
-
-        if in_code_block:
-            # Dans un bloc de code, garder le formatage original
-            text_clean = clean_html_tags(original_line.rstrip())
-            if text_clean.strip():  # Éviter les lignes complètement vides
-                flowables.append(Paragraph(text_clean, code_style))
+        if fence:
+            open_fence = fence.group(1)
             continue
 
         # Nettoyer les balises HTML pour PDF
@@ -194,6 +212,10 @@ def markdown_to_flowables(markdown: str) -> list[Flowable]:
             line_final = _inline_markup(line_clean)
             if line_final.strip():  # Éviter les paragraphes vides
                 flowables.append(Paragraph(line_final, normal_style))
+
+    # Bloc jamais fermé : rendu quand même
+    if open_fence is not None and (paragraph := _verbatim_paragraph(block_lines, code_style)):
+        flowables.append(paragraph)
 
     return flowables
 

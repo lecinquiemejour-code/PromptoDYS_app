@@ -117,3 +117,48 @@ def test_clean_html_tags_garde_fleches_symboles_maths_et_accents():
     """Les caractères qu'Helvetica affiche (flèches, maths, accents) ne sont pas pris pour des émojis."""
     texte = "→ π √ ≤ ≥ × ÷ ∞ é è à ç œ « » … – —"
     assert pdf_report.clean_html_tags(texte) == texte
+
+
+def test_bloc_tilde_rendu_tel_quel():
+    """Un bloc ~~~ donne un seul paragraphe (un seul cadre), où rien n'est interprété :
+    ni titre, ni puce, ni italique."""
+    markdown = "~~~\n# pas un titre\n- pas une puce\n*pas italique*\n~~~\nfin"
+    assert _paragraphs(markdown) == [
+        ("CustomCode", "# pas un titre<br/>- pas une puce<br/>*pas italique*"),
+        ("CustomNormal", "fin"),
+    ]
+
+
+def test_bloc_garde_les_lignes_vides_interieures():
+    """Les lignes vides du milieu sont gardées, celles du début et de la fin retirées."""
+    assert _paragraphs("~~~\n\nl1\n\nl2\n\n~~~") == [("CustomCode", "l1<br/><br/>l2")]
+
+
+def test_bloc_vide_ne_produit_rien():
+    """Un bloc sans texte ne donne pas de cadre vide."""
+    assert _paragraphs("~~~\n\n~~~") == []
+
+
+def test_bloc_non_ferme_est_rendu():
+    """Un bloc ouvert jusqu'à la fin du texte est rendu quand même."""
+    assert _paragraphs("```\nl1") == [("CustomCode", "l1")]
+
+
+def test_bloc_ferme_seulement_par_sa_cloture():
+    """Une clôture ``` dans un bloc ~~~ est du texte et ne ferme pas le bloc."""
+    markdown = "~~~\n```\n# toujours brut\n~~~\n# Titre"
+    assert _paragraphs(markdown) == [
+        ("CustomCode", "```<br/># toujours brut"),
+        ("CustomTitle", "Titre"),
+    ]
+
+
+def test_bloc_backticks_toujours_gere():
+    """Les blocs ``` (que Gemini peut écrire) restent rendus tels quels, en un seul cadre."""
+    assert _paragraphs("```\n- brut\nl2\n```") == [("CustomCode", "- brut<br/>l2")]
+
+
+def test_bloc_long_tient_sur_plusieurs_pages(tmp_path):
+    """Un long bloc (flux de l'IA) est coupé entre les pages au lieu de faire échouer le PDF."""
+    markdown = "~~~\n" + "\n".join(f"ligne {i}" for i in range(500)) + "\n~~~"
+    assert pdf_report.generate_pdf(markdown, str(tmp_path / "long.pdf")) is not None

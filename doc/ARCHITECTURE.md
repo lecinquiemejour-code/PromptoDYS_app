@@ -239,7 +239,7 @@ Si Gemini oublie les balises, Python injecte toute la réponse. C'est le cas dé
 
 ### Le rapport PDF
 
-Son contenu est assemblé en Markdown par `build_report_markdown()` ([promptodys/domain/report.py](../promptodys/domain/report.py)), puis rendu par `generate_pdf()` ([promptodys/infrastructure/pdf_report.py](../promptodys/infrastructure/pdf_report.py)). Il contient le contenu original, les logs de traitement, le flux complet de réflexion et de réponse, la note finale, le débrief et les statistiques de tokens. Un parseur Markdown maison convertit le texte en paragraphes ReportLab, en supprimant les balises `<span>` et les émojis non supportés.
+Son contenu est assemblé en Markdown par `build_report_markdown()` ([promptodys/domain/report.py](../promptodys/domain/report.py)), puis rendu par `generate_pdf()` ([promptodys/infrastructure/pdf_report.py](../promptodys/infrastructure/pdf_report.py)). Il contient le contenu original, les logs de traitement, le flux complet de réflexion et de réponse, la note finale, le débrief et les statistiques de tokens. Un parseur Markdown maison convertit le texte en paragraphes ReportLab, en supprimant les balises `<span>` et les émojis, qu'Helvetica n'affiche pas. La note d'origine, les logs et le flux de l'IA sont dans des blocs `~~~`, rendus tels quels.
 
 ---
 

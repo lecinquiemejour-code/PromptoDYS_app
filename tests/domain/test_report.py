@@ -44,12 +44,12 @@ def test_report_uses_given_date_model_and_thinking_level():
     assert "- **Thinking Level :** Low" in report
 
 
-def test_report_indents_original_note_logs_and_stream():
-    """Note d'origine, logs et flux sont indentés de quatre espaces (blocs de code)."""
-    report = _report(original_note="l1\nl2")
-    assert "    l1\n    l2\n" in report
-    assert "    étape 1\n    étape 2\n" in report
-    assert "    💭 réflexion\n    réponse\n" in report
+def test_report_fences_original_note_logs_and_stream():
+    """Note d'origine, logs et flux sont dans des blocs ~~~, pour être rendus tels quels."""
+    report = _report(original_note="# l1\n- l2")
+    assert "~~~\n# l1\n- l2\n~~~\n" in report
+    assert "~~~\nétape 1\nétape 2\n~~~\n" in report
+    assert "~~~\n💭 réflexion\nréponse\n~~~\n" in report
 
 
 def test_report_token_stats():
