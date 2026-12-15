@@ -1,3 +1,5 @@
+from reportlab.platypus import Paragraph
+
 from promptodys.infrastructure import pdf_report
 
 
@@ -73,3 +75,22 @@ def test_save_report_without_processed_note_produces_nothing(tmp_path, monkeypat
 
     assert pdf_report.save_report(**_report(processed_note="  ")) is None
     assert not reports_dir.exists()
+
+
+def _paragraphs(markdown):
+    """(style, texte) de chaque paragraphe produit, sans les espacements."""
+    return [
+        (flowable.style.name, flowable.text)
+        for flowable in pdf_report.markdown_to_flowables(markdown)
+        if isinstance(flowable, Paragraph)
+    ]
+
+
+def test_puce_avec_gras():
+    """Le gras s'applique aussi dans les puces (métadonnées du rapport)."""
+    assert _paragraphs("- **Input tokens :** 10") == [("CustomNormal", "• <b>Input tokens :</b> 10")]
+
+
+def test_titre_avec_gras():
+    """Le gras s'applique aussi dans les titres."""
+    assert _paragraphs("## **Important**") == [("CustomHeading1", "<b>Important</b>")]

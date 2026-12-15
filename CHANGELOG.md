@@ -17,6 +17,9 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - Tableau de bord statistiques élèves
 - Interface professeurs
 
+### Corrigé
+- Rapport PDF : le gras et l'italique s'affichent aussi dans les listes et les titres (les métadonnées montraient `**Input tokens :**`)
+
 ---
 
 ## [1.3.0b4] - 2026-12-01

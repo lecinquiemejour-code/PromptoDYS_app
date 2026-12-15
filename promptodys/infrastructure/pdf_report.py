@@ -21,6 +21,9 @@ from promptodys.infrastructure import config
 
 _logger = logging.getLogger(__name__)
 
+_BOLD_PATTERN = re.compile(r"\*\*([^*]+)\*\*")
+_ITALIC_PATTERN = re.compile(r"\*([^*]+)\*")
+
 
 def clean_html_tags(text: str) -> str:
     """Supprime les balises HTML problématiques pour reportlab"""
@@ -45,6 +48,12 @@ def clean_html_tags(text: str) -> str:
     text = text.replace("&lt;u&gt;", "<u>").replace("&lt;/u&gt;", "</u>")
 
     return text
+
+
+def _inline_markup(text: str) -> str:
+    """Gras (**texte**) puis italique (*texte*) en balises reportlab."""
+    text = _BOLD_PATTERN.sub(r"<b>\1</b>", text)
+    return _ITALIC_PATTERN.sub(r"<i>\1</i>", text)
 
 
 def markdown_to_flowables(markdown: str) -> list[Flowable]:
@@ -134,15 +143,15 @@ def markdown_to_flowables(markdown: str) -> list[Flowable]:
 
         # Titre principal (# )
         if line_clean.startswith("# "):
-            flowables.append(Paragraph(line_clean[2:].strip(), title_style))
+            flowables.append(Paragraph(_inline_markup(line_clean[2:].strip()), title_style))
 
         # Sous-titre niveau 1 (## )
         elif line_clean.startswith("## "):
-            flowables.append(Paragraph(line_clean[3:].strip(), heading1_style))
+            flowables.append(Paragraph(_inline_markup(line_clean[3:].strip()), heading1_style))
 
         # Sous-titre niveau 2 (### )
         elif line_clean.startswith("### "):
-            flowables.append(Paragraph(line_clean[4:].strip(), heading2_style))
+            flowables.append(Paragraph(_inline_markup(line_clean[4:].strip()), heading2_style))
 
         # Ligne de séparation (---)
         elif line_clean.startswith("---"):
@@ -150,16 +159,11 @@ def markdown_to_flowables(markdown: str) -> list[Flowable]:
 
         # Liste à puces (- ou *)
         elif line_clean.startswith("- ") or line_clean.startswith("* "):
-            flowables.append(Paragraph(f"• {line_clean[2:].strip()}", normal_style))
+            flowables.append(Paragraph(f"• {_inline_markup(line_clean[2:].strip())}", normal_style))
 
         # Texte normal
         else:
-            # Gérer le gras inline (**texte**)
-            line_final = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", line_clean)
-
-            # Gérer l'italique inline (*texte*)
-            line_final = re.sub(r"\*([^*]+)\*", r"<i>\1</i>", line_final)
-
+            line_final = _inline_markup(line_clean)
             if line_final.strip():  # Éviter les paragraphes vides
                 flowables.append(Paragraph(line_final, normal_style))
 
