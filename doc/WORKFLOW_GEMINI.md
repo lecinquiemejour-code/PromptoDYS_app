@@ -260,12 +260,6 @@ Si la note corrigée est vide, rien n'est ajouté, et l'étape 7 signale qu'il n
 
 **Pourquoi côté Python :** quand Gemini recopiait lui-même la note d'origine, il payait chaque token de cette copie au tarif de sortie, le plus cher, et pouvait la modifier par erreur. L'ajout par Python donne une copie exacte et réduit les tokens de sortie d'environ 27 %, soit environ 13 % du total des tokens, sur la note de test. Le gain dépend de la longueur de la note d'origine : plus elle est longue, plus l'économie est importante.
 
-### Nettoyage des marqueurs `__BOLD_n__`
-
-L'éditeur protégeait temporairement le gras avec des marqueurs `__BOLD_0__`, `__BOLD_1__`, etc., et en laissait fuir un quand un gras était à l'intérieur d'un italique. Gemini voyait alors ces marqueurs dans la note d'origine et les reproduisait. Côté Python, `replace_bold_markers()` les remplace par des séparateurs `---`. Elle est appelée par `extract_note_content()` et par le générateur PDF (`clean_html_tags()`), qui indiquent chacun dans un log combien de marqueurs ont été remplacés.
-
-La source est corrigée dans l'éditeur (branche `fix/math-asterisks`) : ce nettoyage sera retiré une fois le nouveau bundle copié dans `build_web/` (constat M13 de [REVUE_PROJET.md](REVUE_PROJET.md)).
-
 ### Injection
 
 ```mermaid

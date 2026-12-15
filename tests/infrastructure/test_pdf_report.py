@@ -3,11 +3,6 @@ from reportlab.platypus import Paragraph
 from promptodys.infrastructure import pdf_report
 
 
-def test_clean_html_tags_remplace_marqueurs_bold():
-    """Les marqueurs __BOLD_n__ deviennent des séparateurs Markdown."""
-    assert pdf_report.clean_html_tags("a __BOLD_1__ b __BOLD_42__") == "a --- b ---"
-
-
 def test_clean_html_tags_supprime_span():
     """Les balises <span> de l'éditeur (couleurs) sont retirées, le texte reste."""
     texte = '### <span style="color: #3399ff;">Titre</span>'

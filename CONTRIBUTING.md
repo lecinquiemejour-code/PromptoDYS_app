@@ -382,7 +382,7 @@ En mode strict, les conteneurs vides doivent porter leur type : `field(default_f
 5. **Commentaires** : Expliquer le "pourquoi", pas le "quoi"
 6. **Logs** : utiliser le module `logging` avec un logger privé au module, `_logger = logging.getLogger(__name__)`, jamais `print()` (règle ruff `T20`). Le niveau et l'émoji suivent la règle de la section « Logs » ci-dessous ; le code ne choisit pas où va le message, c'est `logs.configure()` qui en décide
 7. **Imports du paquet** : importer le module, pas ses fonctions : `from promptodys.domain import note`, puis `note.extract_note_content(...)`. L'appel montre d'où vient la fonction, et un test peut la remplacer avec `monkeypatch.setattr(note, ...)`. Seuls les tests d'un module importent directement les fonctions qu'ils testent
-8. **Noms privés** : préfixer par `_` ce qui ne sert qu'au module (`_logger`, regex compilées comme `_BOLD_MARKER_PATTERN`). Une regex compilée porte le suffixe `_PATTERN`
+8. **Noms privés** : préfixer par `_` ce qui ne sert qu'au module (`_logger`, regex compilées comme `_EMOJI_PATTERN`). Une regex compilée porte le suffixe `_PATTERN`
 9. **Ports du domaine** : un adaptateur hérite explicitement du `Protocol` qu'il implémente (`class EelEditor(ports.Editor)`). Les faux des tests n'en héritent pas : une méthode manquante y lève `AttributeError` dès son appel
 
 ### Logs
@@ -482,7 +482,7 @@ uv run pytest
 
 | Fichier | Ce qu'il couvre |
 |---|---|
-| `domain/test_note.py` | Prompt, extraction de la note corrigée et du débrief, ajout de la note d'origine, marqueurs `__BOLD_n__` |
+| `domain/test_note.py` | Prompt, extraction de la note corrigée et du débrief, ajout de la note d'origine |
 | `domain/test_report.py` | Contenu Markdown du rapport |
 | `domain/test_documents.py` | Chemin de sauvegarde (assainissement du nom, anti-récursion), cas d'usage sauvegarder et ouvrir |
 | `domain/test_processing.py` | Cas d'usage du traitement IA : succès, abandon, erreurs de l'IA |

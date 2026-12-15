@@ -19,7 +19,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate, Spacer
 
-from promptodys.domain import log_marks, note, ports, report
+from promptodys.domain import log_marks, ports, report
 from promptodys.infrastructure import config
 
 _logger = logging.getLogger(__name__)
@@ -54,11 +54,6 @@ _NUMBERED_ITEM_PATTERN = re.compile(r"^\d+[.)]\s")
 
 def clean_html_tags(text: str) -> str:
     """Supprime les balises HTML problématiques pour reportlab"""
-    # Remplacer les marqueurs __BOLD_n__ par des séparateurs horizontaux MD
-    text, bold_count = note.replace_bold_markers(text)
-    if bold_count > 0:
-        _logger.info(f"🔄 NETTOYAGE: {bold_count} marqueurs __BOLD_n__ remplacés par des séparateurs ---")
-
     # Supprimer les balises <span> avec styles
     text = re.sub(r"<span[^>]*>", "", text)
     text = re.sub(r"</span>", "", text)
