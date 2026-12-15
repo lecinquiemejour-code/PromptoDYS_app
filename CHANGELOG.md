@@ -26,6 +26,8 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - Éditeur : les étoiles des calculs et des formules ne sont plus supprimées ni changées en italique ou en gras (`5 * 3` devenait `5  3`, `$a*b*c$` n'était plus rendue comme formule, `2**3 = 8 et 3**2 = 9` passait en gras)
 - Éditeur : une note contenant deux étoiles (`2*3*4`) n'est plus envoyée à l'IA en HTML brut, qui se retrouvait affiché tel quel dans la note d'origine
 - Éditeur : une note collée garde les lignes vides qui séparent ses parties, dans la note envoyée à l'IA et dans la note d'origine
+- Éditeur : les puces écrites avec `*` ou `+` par l'IA s'affichent comme une vraie liste, au lieu d'une ligne qui commence par `*`
+- Éditeur : un titre ou un paragraphe suivi d'une liste ne se colle plus à la première puce après une sauvegarde puis une réouverture, et deux listes séparées par une ligne vide ne fusionnent plus
 
 ---
 
