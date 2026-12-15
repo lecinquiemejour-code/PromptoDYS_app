@@ -298,7 +298,7 @@ Ce n'est pas un bug, mais c'est ce qui a rendu B1 et B2 possibles : l'état du b
 
 **Statut : ✅ résolu**, dans le parseur actuel (`promptodys/infrastructure/pdf_report.py`), sans attendre R8 ni A1 :
 - les émojis sont retirés par plages Unicode (`_EMOJI_PATTERN`), avec les caractères invisibles qui les assemblent (sélecteur de variante U+FE0F, liaison U+200D…). Les flèches et les symboles mathématiques, que ReportLab prend dans la police Symbol, restent. Une police de texte n'aurait pas suffi : aucune n'a d'émojis, et ReportLab dessine un carré noir pour un caractère manquant ;
-- l'italique suit la règle de Markdown pour les espaces (`2 * 3 * 4` garde ses étoiles), et n'est pas appliqué au milieu d'un mot (`a*b*c`, `$x*y*z$` gardent leurs étoiles) ;
+- l'italique et le gras suivent la règle de Markdown pour les espaces (`2 * 3 * 4` garde ses étoiles), et ne sont pas appliqués au milieu d'un mot (`a*b*c`, `$x*y*z$`, `2**3` gardent leurs étoiles). L'italique ne commence pas après `)` ni ne finit avant `(` (`(x+1)*(x+2)*(x+3)` garde ses étoiles). Même règle dans l'éditeur ;
 - les listes numérotées (`1.`, `1)`) sont reconnues, avec le même retrait que les puces.
 
 Deux autres trous, trouvés en corrigeant, sont réglés aussi :
@@ -535,7 +535,7 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 | M5 | ✅ Résolu | Extrait de clé dans les logs et le PDF (raccourci aux 4 derniers caractères, gardé volontairement pour savoir quelle clé a servi) | Trivial | 1 |
 | M6 | ✅ Résolu | Nom d'image non assaini (`basename`, nom inutilisable ignoré) | Trivial | 1 |
 | M7 | ✅ Résolu | Double avertissement NOTE (un seul signalement, dans `extract_note_content()`) | Trivial | 1 |
-| M8 | ✅ Résolu | Parseur PDF : émojis (carré noir garanti), italique vs maths, listes numérotées (émojis retirés par plages Unicode, italique sans étoile au milieu d'un mot, listes numérotées reconnues ; gras dans les puces et blocs bruts `~~~` en plus) | Faible | 1 ou 4 |
+| M8 | ✅ Résolu | Parseur PDF : émojis (carré noir garanti), italique vs maths, listes numérotées (émojis retirés par plages Unicode, italique et gras sans étoile au milieu d'un mot, listes numérotées reconnues ; gras dans les puces et blocs bruts `~~~` en plus) | Faible | 1 ou 4 |
 | M9 | ✅ Résolu | Console Tk sans purge (purge au-delà de 2 000 lignes) | Trivial | 1 |
 | M10 | 🟡 Mineur | `root.after` depuis threads | Faible | si symptôme |
 | M11 | 🟡 Partiellement résolu | `os._exit`, Chrome reste ouvert (l'éditeur est fermé avec le panneau ; `os._exit` conservé) | Faible | 1 |

@@ -40,11 +40,13 @@ _EMOJI_PATTERN = re.compile(
 # Clôture d'un bloc à rendre tel quel : ``` (Gemini) ou ~~~ (sections brutes du rapport)
 _FENCE_PATTERN = re.compile(r"^(```|~~~)")
 
-_BOLD_PATTERN = re.compile(r"\*\*([^*]+)\*\*")
-# Règle de Markdown : l'étoile ouvrante n'est pas suivie d'un espace, la fermante pas précédée d'un espace
-# (2 * 3 * 4 garde ses étoiles). Plus stricte que Markdown : pas d'italique au milieu d'un mot, comme pour _,
-# pour que a*b*c, 2*3*4 et $x*y*z$ gardent leurs étoiles.
-_ITALIC_PATTERN = re.compile(r"(?<![\w*])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![\w*])")
+# Gras et italique. Règle de Markdown : les étoiles ouvrantes ne sont pas suivies d'un espace, les fermantes pas
+# précédées d'un espace (2 * 3 * 4 et 2 ** 3 gardent leurs étoiles). Plus stricte que Markdown : pas de mise en forme
+# au milieu d'un mot, comme pour _, pour que a*b*c, 2*3*4, $x*y*z$ et 2**3 gardent leurs étoiles. L'italique ne
+# commence pas non plus juste après ) et ne finit pas juste avant ( : (x+1)*(x+2)*(x+3) est un produit.
+# Même règle dans l'éditeur (promptoDYS_editor, markdownConverter.js).
+_BOLD_PATTERN = re.compile(r"(?<![\w*])\*\*(?![\s*])([^*\n]+?)(?<![\s*])\*\*(?![\w*])")
+_ITALIC_PATTERN = re.compile(r"(?<![\w*)])\*(?![\s*])([^*\n]+?)(?<![\s*])\*(?![\w*(])")
 
 # Élément de liste numérotée : « 1. » ou « 1) » suivi d'un espace (« 3.14 » n'en est pas un)
 _NUMBERED_ITEM_PATTERN = re.compile(r"^\d+[.)]\s")

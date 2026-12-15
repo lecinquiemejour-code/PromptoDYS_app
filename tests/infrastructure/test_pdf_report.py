@@ -115,6 +115,29 @@ def test_etoiles_des_maths_ne_sont_pas_de_l_italique():
     assert _paragraphs("$x*y*z$") == [("CustomNormal", "$x*y*z$")]
 
 
+def test_etoiles_des_puissances_ne_sont_pas_du_gras():
+    """2**3 (puissance, notation informatique) garde ses étoiles : collées à un chiffre, ou entourées d'espaces."""
+    assert _paragraphs("2**3 = 8 et 3**2 = 9") == [("CustomNormal", "2**3 = 8 et 3**2 = 9")]
+    assert _paragraphs("2 ** 3 = 8 et 3 ** 2 = 9") == [("CustomNormal", "2 ** 3 = 8 et 3 ** 2 = 9")]
+
+
+def test_gras_colle_a_une_ponctuation():
+    """Le gras reste appliqué entre parenthèses, après une apostrophe et avant une ponctuation."""
+    assert _paragraphs("(**1. Les définitions**)") == [("CustomNormal", "(<b>1. Les définitions</b>)")]
+    assert _paragraphs("l'**hypoténuse** :") == [("CustomNormal", "l'<b>hypoténuse</b> :")]
+
+
+def test_produit_de_parentheses_n_est_pas_de_l_italique():
+    """(x+1)*(x+2)*(x+3) garde ses étoiles : pas d'italique qui commence après ) ou finit avant (."""
+    assert _paragraphs("(x+1)*(x+2)*(x+3) on develope") == [("CustomNormal", "(x+1)*(x+2)*(x+3) on develope")]
+    assert _paragraphs("(a+b)*c*(a-b)") == [("CustomNormal", "(a+b)*c*(a-b)")]
+
+
+def test_italique_d_une_parenthese():
+    """Une parenthèse entière peut être en italique."""
+    assert _paragraphs("voir *(remarque)* ici") == [("CustomNormal", "voir <i>(remarque)</i> ici")]
+
+
 def test_gras_et_italique_ensemble():
     """Le gras n'est pas abîmé par la règle de l'italique."""
     assert _paragraphs("**gras** et *italique*") == [("CustomNormal", "<b>gras</b> et <i>italique</i>")]

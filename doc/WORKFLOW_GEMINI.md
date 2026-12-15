@@ -275,7 +275,7 @@ sequenceDiagram
     participant DOM as Éditeur
 
     TK->>JS: eel.writeMarkdown(note corrigée)
-    JS->>JS: Supprime les astérisques isolés<br/>(préserve **gras** et *italique*)
+    JS->>JS: Nettoie les lignes vides<br/>(au plus une à la suite)
     JS->>JS: Retire le focus de l'élément actif
     alt vue Markdown active
         JS->>DOM: setContent(markdown)
@@ -339,7 +339,7 @@ flowchart LR
 
 ### Le parseur Markdown du PDF
 
-ReportLab ne lit pas le Markdown. Un parseur ligne à ligne maison reconnaît les titres `#`, `##`, `###`, les séparateurs `---`, les puces `-` et `*`, les listes numérotées `1.` et `1)`, et le gras et l'italique en ligne (une étoile au milieu d'un mot, comme dans `a*b*c`, ou entourée d'espaces, comme dans `2 * 3`, reste une étoile). Les blocs entre ```` ``` ```` (écrits par Gemini) ou `~~~` (sections brutes du rapport) sont rendus tels quels, dans un seul cadre ; seule la clôture qui a ouvert un bloc le ferme. Il supprime au passage ce que ReportLab ne supporte pas : les balises `<span>` de couleur, les émojis (par plages Unicode : Helvetica en ferait des carrés noirs), et il échappe les caractères `&`, `<` et `>`.
+ReportLab ne lit pas le Markdown. Un parseur ligne à ligne maison reconnaît les titres `#`, `##`, `###`, les séparateurs `---`, les puces `-` et `*`, les listes numérotées `1.` et `1)`, et le gras et l'italique en ligne (des étoiles au milieu d'un mot, comme dans `a*b*c` ou `2**3`, ou entourées d'espaces, comme dans `2 * 3`, restent des étoiles, de même que dans un produit de parenthèses comme `(x+1)*(x+2)*(x+3)`). Les blocs entre ```` ``` ```` (écrits par Gemini) ou `~~~` (sections brutes du rapport) sont rendus tels quels, dans un seul cadre ; seule la clôture qui a ouvert un bloc le ferme. Il supprime au passage ce que ReportLab ne supporte pas : les balises `<span>` de couleur, les émojis (par plages Unicode : Helvetica en ferait des carrés noirs), et il échappe les caractères `&`, `<` et `>`.
 
 Si la génération du PDF échoue, le traitement n'est pas considéré comme raté : la note est déjà dans l'éditeur, seul l'archivage manque.
 
