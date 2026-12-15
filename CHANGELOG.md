@@ -23,6 +23,8 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - Rapport PDF : les listes numérotées (`1.`, `1)`) sont reconnues et décalées comme les puces, au lieu de sortir en texte brut
 - Rapport PDF : la note d'origine, les logs et le flux de l'IA sont montrés tels quels, dans un seul cadre, au lieu d'être relus comme du Markdown (un `# ` de la note devenait un titre)
 - Rapport PDF : les multiplications écrites avec `*` (`a*b*c`, `2 * 3`, `$x*y*z$`) gardent leurs étoiles au lieu de passer en italique
+- Éditeur : les étoiles des calculs et des formules ne sont plus supprimées ni changées en italique (`5 * 3` devenait `5  3`, `$a*b*c$` n'était plus rendue comme formule)
+- Éditeur : une note contenant deux étoiles (`2*3*4`) n'est plus envoyée à l'IA en HTML brut, qui se retrouvait affiché tel quel dans la note d'origine
 
 ---
 
