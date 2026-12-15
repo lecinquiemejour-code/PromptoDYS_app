@@ -88,7 +88,17 @@ def _paragraphs(markdown):
 
 def test_puce_avec_gras():
     """Le gras s'applique aussi dans les puces (métadonnées du rapport)."""
-    assert _paragraphs("- **Input tokens :** 10") == [("CustomNormal", "• <b>Input tokens :</b> 10")]
+    assert _paragraphs("- **Input tokens :** 10") == [("CustomList", "• <b>Input tokens :</b> 10")]
+
+
+def test_listes_numerotees():
+    """1. et 1) sont des éléments de liste, avec le retrait des puces, numéro gardé, mise en forme appliquée."""
+    assert _paragraphs("1. un\n2) **deux**") == [("CustomList", "1. un"), ("CustomList", "2) <b>deux</b>")]
+
+
+def test_nombre_sans_espace_n_est_pas_une_liste():
+    """Un nombre décimal ou une date en début de ligne reste du texte normal."""
+    assert _paragraphs("3.14 est une approximation de pi") == [("CustomNormal", "3.14 est une approximation de pi")]
 
 
 def test_titre_avec_gras():

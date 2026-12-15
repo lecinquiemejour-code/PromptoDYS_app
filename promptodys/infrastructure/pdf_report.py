@@ -40,6 +40,9 @@ _EMOJI_PATTERN = re.compile(
 _BOLD_PATTERN = re.compile(r"\*\*([^*]+)\*\*")
 _ITALIC_PATTERN = re.compile(r"\*([^*]+)\*")
 
+# Élément de liste numérotée : « 1. » ou « 1) » suivi d'un espace (« 3.14 » n'en est pas un)
+_NUMBERED_ITEM_PATTERN = re.compile(r"^\d+[.)]\s")
+
 
 def clean_html_tags(text: str) -> str:
     """Supprime les balises HTML problématiques pour reportlab"""
@@ -115,6 +118,12 @@ def markdown_to_flowables(markdown: str) -> list[Flowable]:
         rightIndent=0,
     )
 
+    list_style = ParagraphStyle(
+        "CustomList",
+        parent=normal_style,
+        leftIndent=12,
+    )
+
     code_style = ParagraphStyle(
         "CustomCode",
         parent=normal_style,
@@ -174,7 +183,11 @@ def markdown_to_flowables(markdown: str) -> list[Flowable]:
 
         # Liste à puces (- ou *)
         elif line_clean.startswith("- ") or line_clean.startswith("* "):
-            flowables.append(Paragraph(f"• {_inline_markup(line_clean[2:].strip())}", normal_style))
+            flowables.append(Paragraph(f"• {_inline_markup(line_clean[2:].strip())}", list_style))
+
+        # Liste numérotée (1. ou 1)), numéro gardé
+        elif _NUMBERED_ITEM_PATTERN.match(line_clean):
+            flowables.append(Paragraph(_inline_markup(line_clean), list_style))
 
         # Texte normal
         else:

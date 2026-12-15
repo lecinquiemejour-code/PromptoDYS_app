@@ -20,6 +20,7 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 ### Corrigé
 - Rapport PDF : le gras et l'italique s'affichent aussi dans les listes et les titres (les métadonnées montraient `**Input tokens :**`)
 - Rapport PDF : plus de carrés noirs à la place des émojis, dont le 😉 de l'avertissement présent dans chaque note corrigée
+- Rapport PDF : les listes numérotées (`1.`, `1)`) sont reconnues et décalées comme les puces, au lieu de sortir en texte brut
 
 ---
 
