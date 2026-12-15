@@ -337,7 +337,7 @@ flowchart LR
 
 ### Le parseur Markdown du PDF
 
-ReportLab ne lit pas le Markdown. Un parseur ligne à ligne maison reconnaît les titres `#`, `##`, `###`, les séparateurs `---`, les puces `-` et `*`, les listes numérotées `1.` et `1)`, et le gras et l'italique en ligne. Les blocs entre ```` ``` ```` (écrits par Gemini) ou `~~~` (sections brutes du rapport) sont rendus tels quels, dans un seul cadre ; seule la clôture qui a ouvert un bloc le ferme. Il supprime au passage ce que ReportLab ne supporte pas : les balises `<span>` de couleur, les émojis (par plages Unicode : Helvetica en ferait des carrés noirs), et il échappe les caractères `&`, `<` et `>`.
+ReportLab ne lit pas le Markdown. Un parseur ligne à ligne maison reconnaît les titres `#`, `##`, `###`, les séparateurs `---`, les puces `-` et `*`, les listes numérotées `1.` et `1)`, et le gras et l'italique en ligne (une étoile au milieu d'un mot, comme dans `a*b*c`, ou entourée d'espaces, comme dans `2 * 3`, reste une étoile). Les blocs entre ```` ``` ```` (écrits par Gemini) ou `~~~` (sections brutes du rapport) sont rendus tels quels, dans un seul cadre ; seule la clôture qui a ouvert un bloc le ferme. Il supprime au passage ce que ReportLab ne supporte pas : les balises `<span>` de couleur, les émojis (par plages Unicode : Helvetica en ferait des carrés noirs), et il échappe les caractères `&`, `<` et `>`.
 
 Si la génération du PDF échoue, le traitement n'est pas considéré comme raté : la note est déjà dans l'éditeur, seul l'archivage manque.
 

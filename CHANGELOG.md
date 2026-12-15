@@ -22,6 +22,7 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - Rapport PDF : plus de carrés noirs à la place des émojis, dont le 😉 de l'avertissement présent dans chaque note corrigée
 - Rapport PDF : les listes numérotées (`1.`, `1)`) sont reconnues et décalées comme les puces, au lieu de sortir en texte brut
 - Rapport PDF : la note d'origine, les logs et le flux de l'IA sont montrés tels quels, dans un seul cadre, au lieu d'être relus comme du Markdown (un `# ` de la note devenait un titre)
+- Rapport PDF : les multiplications écrites avec `*` (`a*b*c`, `2 * 3`, `$x*y*z$`) gardent leurs étoiles au lieu de passer en italique
 
 ---
 

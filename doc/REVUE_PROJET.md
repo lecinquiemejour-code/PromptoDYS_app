@@ -6,7 +6,7 @@
 >
 > **Aucune modification de code n'a été faite.** Ce document est un constat et un plan ; chaque correction attend un GO.
 >
-> **Mise à jour du 01/12/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M7, M9, M12, D1, D2, D3, D5, D6. Partiellement résolus : M11, D4. Restent ouverts : M8, M10. Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
+> **Mise à jour du 15/12/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M9, M12, D1, D2, D3, D5, D6. Partiellement résolus : M11, D4. Reste ouvert : M10. Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
 
 ---
 
@@ -296,6 +296,15 @@ Ce n'est pas un bug, mais c'est ce qui a rendu B1 et B2 possibles : l'état du b
 
 **Piste.** Remplacer la liste d'émojis par une plage Unicode (`[\U0001F300-\U0001FAFF☀-➿]`), ou mieux, enregistrer une police Unicode dans ReportLab. Le projet embarque déjà `OpenDyslexic-Regular.otf` et `Lexend` dans `build_web/fonts/` : les utiliser dans le PDF rendrait les rapports eux-mêmes lisibles par le public DYS (voir A1).
 
+**Statut : ✅ résolu**, dans le parseur actuel (`promptodys/infrastructure/pdf_report.py`), sans attendre R8 ni A1 :
+- les émojis sont retirés par plages Unicode (`_EMOJI_PATTERN`), avec les caractères invisibles qui les assemblent (sélecteur de variante U+FE0F, liaison U+200D…). Les flèches et les symboles mathématiques, que ReportLab prend dans la police Symbol, restent. Une police de texte n'aurait pas suffi : aucune n'a d'émojis, et ReportLab dessine un carré noir pour un caractère manquant ;
+- l'italique suit la règle de Markdown pour les espaces (`2 * 3 * 4` garde ses étoiles), et n'est pas appliqué au milieu d'un mot (`a*b*c`, `$x*y*z$` gardent leurs étoiles) ;
+- les listes numérotées (`1.`, `1)`) sont reconnues, avec le même retrait que les puces.
+
+Deux autres trous, trouvés en corrigeant, sont réglés aussi :
+- le gras et l'italique n'étaient appliqués ni dans les puces, ni dans les titres : les métadonnées de chaque rapport affichaient `**Input tokens :**` ;
+- la note d'origine, les logs et le flux de l'IA, indentés de quatre espaces, étaient relus comme du Markdown : un `# ` de la note devenait un titre. Ils sont désormais dans des blocs `~~~` (`report._verbatim()`), rendus tels quels dans un seul cadre.
+
 ### M9. La console de logs Tkinter grossit sans limite
 
 `update_streaming_text()` insère sans jamais purger. Chaque morceau de streaming ajoute une ligne. Sur une session d'une après-midi avec plusieurs traitements, le widget `Text` accumule des centaines de kilo-octets et ralentit. Une purge au-delà de 2 000 lignes règle le problème en trois lignes.
@@ -514,7 +523,7 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 | M5 | ✅ Résolu | Extrait de clé dans les logs et le PDF (raccourci aux 4 derniers caractères, gardé volontairement pour savoir quelle clé a servi) | Trivial | 1 |
 | M6 | ✅ Résolu | Nom d'image non assaini (`basename`, nom inutilisable ignoré) | Trivial | 1 |
 | M7 | ✅ Résolu | Double avertissement NOTE (un seul signalement, dans `extract_note_content()`) | Trivial | 1 |
-| M8 | 🟡 Mineur | Parseur PDF : émojis (carré noir garanti), italique vs maths, listes numérotées | Faible | 1 ou 4 |
+| M8 | ✅ Résolu | Parseur PDF : émojis (carré noir garanti), italique vs maths, listes numérotées (émojis retirés par plages Unicode, italique sans étoile au milieu d'un mot, listes numérotées reconnues ; gras dans les puces et blocs bruts `~~~` en plus) | Faible | 1 ou 4 |
 | M9 | ✅ Résolu | Console Tk sans purge (purge au-delà de 2 000 lignes) | Trivial | 1 |
 | M10 | 🟡 Mineur | `root.after` depuis threads | Faible | si symptôme |
 | M11 | 🟡 Partiellement résolu | `os._exit`, Chrome reste ouvert (l'éditeur est fermé avec le panneau ; `os._exit` conservé) | Faible | 1 |

@@ -101,6 +101,25 @@ def test_nombre_sans_espace_n_est_pas_une_liste():
     assert _paragraphs("3.14 est une approximation de pi") == [("CustomNormal", "3.14 est une approximation de pi")]
 
 
+def test_italique():
+    """*texte* passe en italique, y compris collé à une ponctuation."""
+    assert _paragraphs("Note *relue* hier") == [("CustomNormal", "Note <i>relue</i> hier")]
+    assert _paragraphs("(*relue*).") == [("CustomNormal", "(<i>relue</i>).")]
+
+
+def test_etoiles_des_maths_ne_sont_pas_de_l_italique():
+    """Les multiplications gardent leurs étoiles : collées à un mot ou à un chiffre, ou entourées d'espaces."""
+    assert _paragraphs("a*b*c") == [("CustomNormal", "a*b*c")]
+    assert _paragraphs("2*3*4 = 24") == [("CustomNormal", "2*3*4 = 24")]
+    assert _paragraphs("2 * 3 * 4 = 24") == [("CustomNormal", "2 * 3 * 4 = 24")]
+    assert _paragraphs("$x*y*z$") == [("CustomNormal", "$x*y*z$")]
+
+
+def test_gras_et_italique_ensemble():
+    """Le gras n'est pas abîmé par la règle de l'italique."""
+    assert _paragraphs("**gras** et *italique*") == [("CustomNormal", "<b>gras</b> et <i>italique</i>")]
+
+
 def test_titre_avec_gras():
     """Le gras s'applique aussi dans les titres."""
     assert _paragraphs("## **Important**") == [("CustomHeading1", "<b>Important</b>")]
