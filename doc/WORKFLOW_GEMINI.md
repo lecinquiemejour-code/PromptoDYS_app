@@ -260,10 +260,6 @@ Si la note corrigée est vide, rien n'est ajouté, et l'étape 7 signale qu'il n
 
 **Pourquoi côté Python :** quand Gemini recopiait lui-même la note d'origine, il payait chaque token de cette copie au tarif de sortie, le plus cher, et pouvait la modifier par erreur. L'ajout par Python donne une copie exacte et réduit les tokens de sortie d'environ 27 %, soit environ 13 % du total des tokens, sur la note de test. Le gain dépend de la longueur de la note d'origine : plus elle est longue, plus l'économie est importante.
 
-### Nettoyage des marqueurs `__BOLD_n__`
-
-Le convertisseur Markdown de l'éditeur protège temporairement le gras avec des marqueurs `__BOLD_0__`, `__BOLD_1__`, etc. Il arrive que Gemini voie ces marqueurs dans la note d'origine et les reproduise. Côté Python, `replace_bold_markers()` les remplace par des séparateurs `---`. Elle est appelée par `extract_note_content()` et par le générateur PDF (`nettoyer_html_tags()`), qui indiquent chacun dans un log combien de marqueurs ont été remplacés.
-
 ### Injection
 
 ```mermaid
@@ -273,7 +269,7 @@ sequenceDiagram
     participant DOM as Éditeur
 
     TK->>JS: eel.writeMarkdown(note corrigée)
-    JS->>JS: Supprime les astérisques isolés<br/>(préserve **gras** et *italique*)
+    JS->>JS: Nettoie les lignes vides<br/>(au plus une à la suite)
     JS->>JS: Retire le focus de l'élément actif
     alt vue Markdown active
         JS->>DOM: setContent(markdown)
@@ -328,16 +324,16 @@ flowchart LR
 ### Les sept sections du rapport
 
 1. Métadonnées de la session : les quatre compteurs de tokens.
-2. Contenu original de l'éditeur, en bloc indenté.
-3. Log complet du traitement : les messages des étapes 1 à 4.
-4. Streaming Gemini complet : réflexions et réponse dans l'ordre d'arrivée.
+2. Contenu original de l'éditeur, dans un bloc `~~~` rendu tel quel.
+3. Log complet du traitement : les messages des étapes 1 à 4, dans un bloc `~~~`.
+4. Streaming Gemini complet : réflexions et réponse dans l'ordre d'arrivée, dans un bloc `~~~`.
 5. Contenu traité final : la note corrigée.
 6. Débrief de la correction par l'IA.
 7. Informations de session : modèle (`GEMINI_MODEL`), niveau de réflexion (`GEMINI_THINKING_LEVEL`), type de sauvegarde.
 
 ### Le parseur Markdown du PDF
 
-ReportLab ne lit pas le Markdown. Un parseur ligne à ligne maison reconnaît les titres `#`, `##`, `###`, les séparateurs `---`, les puces `-` et `*`, les blocs de code entre triples accents graves, et le gras et l'italique en ligne. Il supprime au passage ce que ReportLab ne supporte pas : les balises `<span>` de couleur, une liste d'émojis, et il échappe les caractères `&`, `<` et `>`.
+ReportLab ne lit pas le Markdown. Un parseur ligne à ligne maison reconnaît les titres `#`, `##`, `###`, les séparateurs `---`, les puces `-` et `*`, les listes numérotées `1.` et `1)`, et le gras et l'italique en ligne (des étoiles au milieu d'un mot, comme dans `a*b*c` ou `2**3`, ou entourées d'espaces, comme dans `2 * 3`, restent des étoiles, de même que dans un produit de parenthèses comme `(x+1)*(x+2)*(x+3)`). Les blocs entre ```` ``` ```` (écrits par Gemini) ou `~~~` (sections brutes du rapport) sont rendus tels quels, dans un seul cadre ; seule la clôture qui a ouvert un bloc le ferme. Il supprime au passage ce que ReportLab ne supporte pas : les balises `<span>` de couleur, les émojis (par plages Unicode : Helvetica en ferait des carrés noirs), et il échappe les caractères `&`, `<` et `>`.
 
 Si la génération du PDF échoue, le traitement n'est pas considéré comme raté : la note est déjà dans l'éditeur, seul l'archivage manque.
 

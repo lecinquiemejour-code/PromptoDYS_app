@@ -17,6 +17,16 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - Tableau de bord statistiques élèves
 - Interface professeurs
 
+### Corrigé
+- Rapport PDF : le gras et l'italique s'affichent aussi dans les listes et les titres (les métadonnées montraient `**Input tokens :**`)
+- Rapport PDF : plus de carrés noirs à la place des émojis, dont le 😉 de l'avertissement présent dans chaque note corrigée
+- Rapport PDF : les listes numérotées (`1.`, `1)`) sont reconnues et décalées comme les puces, au lieu de sortir en texte brut
+- Rapport PDF : la note d'origine, les logs et le flux de l'IA sont montrés tels quels, dans un seul cadre, au lieu d'être relus comme du Markdown (un `# ` de la note devenait un titre)
+- Rapport PDF : les multiplications et les puissances écrites avec `*` (`a*b*c`, `2 * 3`, `$x*y*z$`, `(x+1)*(x+2)*(x+3)`, `2**3`) gardent leurs étoiles au lieu de passer en italique ou en gras
+- Éditeur : les étoiles des calculs et des formules ne sont plus supprimées ni changées en italique ou en gras (`5 * 3` devenait `5  3`, `$a*b*c$` n'était plus rendue comme formule, `2**3 = 8 et 3**2 = 9` passait en gras)
+- Éditeur : une note contenant deux étoiles (`2*3*4`) n'est plus envoyée à l'IA en HTML brut, qui se retrouvait affiché tel quel dans la note d'origine
+- Éditeur : une note collée garde les lignes vides qui séparent ses parties, dans la note envoyée à l'IA et dans la note d'origine
+
 ---
 
 ## [1.3.0b4] - 2026-12-01

@@ -6,7 +6,7 @@
 >
 > **Aucune modification de code n'a été faite.** Ce document est un constat et un plan ; chaque correction attend un GO.
 >
-> **Mise à jour du 01/12/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M7, M9, M12, D1, D2, D3, D5, D6. Partiellement résolus : M11, D4. Restent ouverts : M8, M10. Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
+> **Mise à jour du 15/12/2026** : le statut de chaque constat traité depuis la revue est indiqué sous son titre et dans le [tableau récapitulatif](#11-tableau-récapitulatif). Résolus : C1, C2, B1 à B9, M1 à M9, M12, M13, D1, D2, D3, D5, D6. Partiellement résolus : M11, D4. Reste ouvert : M10. M13 a été ajouté et résolu le 15/12/2026. Les numéros de ligne cités renvoient toujours au commit `9e62040` et ont pu bouger depuis (le code est maintenant dans le paquet `promptodys/`).
 
 ---
 
@@ -296,6 +296,15 @@ Ce n'est pas un bug, mais c'est ce qui a rendu B1 et B2 possibles : l'état du b
 
 **Piste.** Remplacer la liste d'émojis par une plage Unicode (`[\U0001F300-\U0001FAFF☀-➿]`), ou mieux, enregistrer une police Unicode dans ReportLab. Le projet embarque déjà `OpenDyslexic-Regular.otf` et `Lexend` dans `build_web/fonts/` : les utiliser dans le PDF rendrait les rapports eux-mêmes lisibles par le public DYS (voir A1).
 
+**Statut : ✅ résolu**, dans le parseur actuel (`promptodys/infrastructure/pdf_report.py`), sans attendre R8 ni A1 :
+- les émojis sont retirés par plages Unicode (`_EMOJI_PATTERN`), avec les caractères invisibles qui les assemblent (sélecteur de variante U+FE0F, liaison U+200D…). Les flèches et les symboles mathématiques, que ReportLab prend dans la police Symbol, restent. Une police de texte n'aurait pas suffi : aucune n'a d'émojis, et ReportLab dessine un carré noir pour un caractère manquant ;
+- l'italique et le gras suivent la règle de Markdown pour les espaces (`2 * 3 * 4` garde ses étoiles), et ne sont pas appliqués au milieu d'un mot (`a*b*c`, `$x*y*z$`, `2**3` gardent leurs étoiles). L'italique ne commence pas après `)` ni ne finit avant `(` (`(x+1)*(x+2)*(x+3)` garde ses étoiles). Même règle dans l'éditeur ;
+- les listes numérotées (`1.`, `1)`) sont reconnues, avec le même retrait que les puces.
+
+Deux autres trous, trouvés en corrigeant, sont réglés aussi :
+- le gras et l'italique n'étaient appliqués ni dans les puces, ni dans les titres : les métadonnées de chaque rapport affichaient `**Input tokens :**` ;
+- la note d'origine, les logs et le flux de l'IA, indentés de quatre espaces, étaient relus comme du Markdown : un `# ` de la note devenait un titre. Ils sont désormais dans des blocs `~~~` (`report._verbatim()`), rendus tels quels dans un seul cadre.
+
 ### M9. La console de logs Tkinter grossit sans limite
 
 `update_streaming_text()` insère sans jamais purger. Chaque morceau de streaming ajoute une ligne. Sur une session d'une après-midi avec plusieurs traitements, le widget `Text` accumule des centaines de kilo-octets et ralentit. Une purge au-delà de 2 000 lignes règle le problème en trois lignes.
@@ -319,6 +328,18 @@ C'est le mécanisme utilisé partout pour revenir sur le thread Tkinter. Il fonc
 **Mise à jour du 20/10/2026.** Le commit `b873d32` ajoute un second effet de bord du même type : `CHROME_PROFILE_DIR = _get_chrome_profile_dir()` crée le dossier du profil Chrome dédié à l'import. À déplacer dans `main()` avec le premier.
 
 **Statut : ✅ résolu.** Au niveau du module, `PROMPTO_DOCS_DIR` et `CHROME_PROFILE_DIR` ne font plus que calculer un chemin. `main()` crée les deux dossiers à côté de `reports/` et les annonce avec `log_message`. L'appel Windows `SetProcessDpiAwareness`, qui modifiait un réglage de tout le processus dès l'import, est lui aussi déplacé au début de `main()`, toujours avant la création de la fenêtre Tk. Le test `tests/test_import.py` vérifie que l'import ne crée aucun dossier PromptoDYS.
+
+### M13. Le nettoyage des marqueurs `__BOLD_n__` soigne un bug de l'éditeur
+
+*Ajouté le 15/12/2026, en corrigeant le constat E2 de l'éditeur.*
+
+`note.replace_bold_markers()` remplace chaque `__BOLD_n__` par un séparateur `---`, à l'extraction de la réponse de Gemini (`extract_note_content()`) et dans le PDF (`pdf_report.clean_html_tags()`). Ces marqueurs venaient de `cleanIsolatedAsterisks`, dans l'éditeur : pour supprimer les `*` isolées, elle mettait le gras et l'italique de côté sous des marqueurs, mais un gras à l'intérieur d'un italique n'était pas restauré. `*voir **page 3** ici*` devenait `*voir __BOLD_0__ ici*` dans l'éditeur, puis dans la note d'origine envoyée à Gemini, qui le recopiait.
+
+Le nettoyage Python ne récupère rien : le texte en gras est déjà perdu, et un `---` le remplace au milieu de la phrase.
+
+**Piste.** La source est corrigée dans l'éditeur (branche `fix/math-asterisks` de `promptoDYS_editor`, constat E2 de `doc/REVUE_EDITEUR.md`) : `cleanIsolatedAsterisks` est remplacée par `cleanBlankLines`, qui ne crée plus de marqueurs. Une fois ce bundle copié dans `build_web/`, retirer `replace_bold_markers()`, ses deux appels, ses deux tests (`tests/domain/test_note.py`, `tests/infrastructure/test_pdf_report.py`) et le paragraphe « Nettoyage des marqueurs `__BOLD_n__` » de `doc/WORKFLOW_GEMINI.md`.
+
+**Statut : ✅ résolu.** Le nouveau bundle est dans `build_web/`. `replace_bold_markers()`, ses deux appels et ses tests sont retirés, ainsi que le paragraphe de `doc/WORKFLOW_GEMINI.md`.
 
 ---
 
@@ -514,11 +535,12 @@ Chaque lot est un commit. Chaque étape attend un GO et s'accompagne d'une mise 
 | M5 | ✅ Résolu | Extrait de clé dans les logs et le PDF (raccourci aux 4 derniers caractères, gardé volontairement pour savoir quelle clé a servi) | Trivial | 1 |
 | M6 | ✅ Résolu | Nom d'image non assaini (`basename`, nom inutilisable ignoré) | Trivial | 1 |
 | M7 | ✅ Résolu | Double avertissement NOTE (un seul signalement, dans `extract_note_content()`) | Trivial | 1 |
-| M8 | 🟡 Mineur | Parseur PDF : émojis (carré noir garanti), italique vs maths, listes numérotées | Faible | 1 ou 4 |
+| M8 | ✅ Résolu | Parseur PDF : émojis (carré noir garanti), italique vs maths, listes numérotées (émojis retirés par plages Unicode, italique et gras sans étoile au milieu d'un mot, listes numérotées reconnues ; gras dans les puces et blocs bruts `~~~` en plus) | Faible | 1 ou 4 |
 | M9 | ✅ Résolu | Console Tk sans purge (purge au-delà de 2 000 lignes) | Trivial | 1 |
 | M10 | 🟡 Mineur | `root.after` depuis threads | Faible | si symptôme |
 | M11 | 🟡 Partiellement résolu | `os._exit`, Chrome reste ouvert (l'éditeur est fermé avec le panneau ; `os._exit` conservé) | Faible | 1 |
 | M12 | ✅ Résolu | Effets de bord à l'import (un second ajouté : dossier du profil Chrome) (dossiers et réglage DPI déplacés dans `main()`) | Trivial | 2 |
+| M13 | ✅ Résolu | Nettoyage `__BOLD_n__` qui soigne un bug de l'éditeur (source corrigée dans l'éditeur, nettoyage Python retiré) | Trivial | après `build_web/` |
 | D1 | ✅ Résolu | Trois bundles React morts, `.map` dans l'exe (bundles supprimés, `.map` exclus par le spec) | Trivial | 1 |
 | D2 | ✅ Résolu | `requirements.txt` en UTF-16 (remplacé par uv) | Trivial | 1 |
 | D3 | ✅ Résolu | Docs obsolètes, `sv_ttk` absent de la commande d'installation, `version=` commenté (installation, README, CONTRIBUTING, README_ANTIVIRUS et prompt corrigés ; métadonnées Windows construites par le spec) | Faible | 1 |

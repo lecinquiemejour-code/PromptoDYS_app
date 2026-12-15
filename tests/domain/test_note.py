@@ -7,7 +7,6 @@ from promptodys.domain.note import (
     extract_correction_debrief,
     extract_note_content,
     has_note_tags,
-    replace_bold_markers,
 )
 
 # --- build_prompt ---
@@ -17,19 +16,6 @@ def test_build_prompt_substitutes_text_and_date():
     """[TEXTE] reçoit la note, [DATE] la date du jour au format JJ/MM/AAAA."""
     template = "Date : [DATE]\nNote :\n[TEXTE]"
     assert build_prompt(template, "ma note", date(2026, 3, 7)) == "Date : 07/03/2026\nNote :\nma note"
-
-
-# --- replace_bold_markers ---
-
-
-def test_replace_bold_markers_counts_replacements():
-    """Chaque marqueur __BOLD_n__ devient ---, et le nombre de remplacements est renvoyé."""
-    assert replace_bold_markers("a __BOLD_1__ b __BOLD_42__") == ("a --- b ---", 2)
-
-
-def test_replace_bold_markers_without_marker():
-    """Sans marqueur, le texte est inchangé et le compte est nul."""
-    assert replace_bold_markers("__BOLD__ texte") == ("__BOLD__ texte", 0)
 
 
 # --- has_note_tags ---
@@ -51,16 +37,10 @@ def test_extract_note_content_between_tags():
     assert extract_note_content(response) == "# Ma note\n\nTexte"
 
 
-def test_extract_note_content_replaces_bold_markers():
-    """Les marqueurs __BOLD_n__ deviennent des séparateurs Markdown."""
-    response = "<NOTE>Début\n__BOLD_1__\nMilieu\n__BOLD_12__\nFin</NOTE>"
-    assert extract_note_content(response) == "Début\n---\nMilieu\n---\nFin"
-
-
 def test_extract_note_content_without_tags_returns_everything():
-    """Sans balises, la réponse entière est utilisée, marqueurs remplacés."""
-    response = "Texte sans balises\n__BOLD_3__\nSuite"
-    assert extract_note_content(response) == "Texte sans balises\n---\nSuite"
+    """Sans balises, la réponse entière est utilisée."""
+    response = "Texte sans balises\nSuite"
+    assert extract_note_content(response) == "Texte sans balises\nSuite"
 
 
 def test_extract_note_content_missing_closing_tag():
@@ -134,13 +114,6 @@ def test_append_original_note_original_only_images():
 
 
 # --- Logs ---
-
-
-def test_extract_note_content_logs_bold_markers_in_note_only(caplog):
-    """Le nombre de marqueurs remplacés est journalisé, compté dans la note seule (pas dans le débrief)."""
-    caplog.set_level(logging.INFO, logger="promptodys")
-    extract_note_content("<NOTE>a __BOLD_1__ b</NOTE> débrief __BOLD_2__")
-    assert "🔄 NOTE: 1 marqueurs __BOLD_n__ remplacés par des séparateurs ---" in caplog.messages
 
 
 def test_extract_note_content_logs_missing_tags(caplog):

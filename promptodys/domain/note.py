@@ -13,9 +13,6 @@ NOTE_END = "</NOTE>"
 TEXT_PLACEHOLDER = "[TEXTE]"
 DATE_PLACEHOLDER = "[DATE]"
 
-# Marqueurs __BOLD_n__ du convertisseur Markdown de l'éditeur, parfois recopiés par Gemini
-_BOLD_MARKER_PATTERN = re.compile(r"__BOLD_\d+__")
-
 # Images Markdown de l'éditeur, ex. ![photo](./images/photo.png){width=300px id=...}, ou balises <img>
 _IMAGE_MARKUP_PATTERN = re.compile(r"!\[[^\]]*\]\([^)]*\)(\{[^}]*\})?|<img[^>]*>")
 
@@ -31,12 +28,6 @@ def build_prompt(template: str, text: str, today: date) -> str:
     return template.replace(TEXT_PLACEHOLDER, text).replace(DATE_PLACEHOLDER, today.strftime("%d/%m/%Y"))
 
 
-def replace_bold_markers(text: str) -> tuple[str, int]:
-    """Remplace les marqueurs __BOLD_n__ par des séparateurs Markdown ---.
-    Renvoie (texte, nombre de marqueurs remplacés)."""
-    return _BOLD_MARKER_PATTERN.subn("---", text)
-
-
 def has_note_tags(response: str) -> bool:
     """Vrai si la réponse contient les balises <NOTE> et </NOTE>."""
     return NOTE_START in response and NOTE_END in response
@@ -44,17 +35,14 @@ def has_note_tags(response: str) -> bool:
 
 def extract_note_content(response: str) -> str:
     """Renvoie le contenu entre <NOTE> et </NOTE>, sans espaces autour.
-    Sans les deux balises, renvoie la réponse entière. Les marqueurs __BOLD_n__ sont remplacés."""
+    Sans les deux balises, renvoie la réponse entière."""
     if not has_note_tags(response):
         _logger.warning("⚠️ ATTENTION: Balises <NOTE> absentes, utilisation complète")
-        return replace_bold_markers(response)[0]
+        return response
 
     start = response.find(NOTE_START) + len(NOTE_START)
     end = response.find(NOTE_END)
-    content, bold_count = replace_bold_markers(response[start:end].strip())
-    if bold_count > 0:
-        _logger.info(f"🔄 NOTE: {bold_count} marqueurs __BOLD_n__ remplacés par des séparateurs ---")
-    return content
+    return response[start:end].strip()
 
 
 def extract_correction_debrief(response: str) -> str:

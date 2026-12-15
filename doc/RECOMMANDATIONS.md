@@ -268,6 +268,8 @@ Les dix `global` disparaissent au fil du découpage, mais il faut décider par q
 
 **R8. Rapport PDF.** Aujourd'hui le programme génère du Markdown ([l. 476-533](../askGeminiPrompto.py#L476-L533)) puis le reparse avec des expressions régulières ([l. 536-684](../askGeminiPrompto.py#L536-L684)) pour obtenir des éléments ReportLab. Construire directement les éléments depuis les données supprime le reparsage, la liste fixe d'émojis et le carré noir du constat M8. Avec une police Unicode (OpenDyslexic ou Lexend, déjà dans `build_web/fonts/`), les rapports deviennent lisibles par le public cible (A1).
 
+Mise à jour du 15/12/2026 : M8 est corrigé dans le parseur actuel (émojis retirés par plages Unicode, sections brutes du rapport dans des blocs `~~~` rendus tels quels). R8 garde un intérêt : ne plus reparser les sections que Python écrit lui-même. La note corrigée et le débrief arrivent de Gemini en Markdown et devront toujours être parsés.
+
 **R9. GUI.**
 - Une fonction fabrique pour les cinq `tk.Button` copiés-collés ([l. 1511-1629](../askGeminiPrompto.py#L1511-L1629), environ 120 lignes ramenées à une vingtaine).
 - Hauteur de fenêtre calculée depuis l'écran (B4).
