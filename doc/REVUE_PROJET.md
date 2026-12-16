@@ -337,7 +337,7 @@ C'est le mécanisme utilisé partout pour revenir sur le thread Tkinter. Il fonc
 
 Le nettoyage Python ne récupère rien : le texte en gras est déjà perdu, et un `---` le remplace au milieu de la phrase.
 
-**Piste.** La source est corrigée dans l'éditeur (branche `fix/math-asterisks` de `promptoDYS_editor`, constat E2 de `doc/REVUE_EDITEUR.md`) : `cleanIsolatedAsterisks` est remplacée par `cleanBlankLines`, qui ne crée plus de marqueurs. Une fois ce bundle copié dans `build_web/`, retirer `replace_bold_markers()`, ses deux appels, ses deux tests (`tests/domain/test_note.py`, `tests/infrastructure/test_pdf_report.py`) et le paragraphe « Nettoyage des marqueurs `__BOLD_n__` » de `doc/WORKFLOW_GEMINI.md`.
+**Piste.** La source est corrigée dans l'éditeur (`promptoDYS_editor`, constat E2 de `doc/REVUE_EDITEUR.md`) : `cleanIsolatedAsterisks` est remplacée par `cleanBlankLines`, qui ne crée plus de marqueurs. Une fois ce bundle copié dans `build_web/`, retirer `replace_bold_markers()`, ses deux appels, ses deux tests (`tests/domain/test_note.py`, `tests/infrastructure/test_pdf_report.py`) et le paragraphe « Nettoyage des marqueurs `__BOLD_n__` » de `doc/WORKFLOW_GEMINI.md`.
 
 **Statut : ✅ résolu.** Le nouveau bundle est dans `build_web/`. `replace_bold_markers()`, ses deux appels et ses tests sont retirés, ainsi que le paragraphe de `doc/WORKFLOW_GEMINI.md`.
 
