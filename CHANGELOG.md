@@ -29,6 +29,9 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - Éditeur : les puces écrites avec `*` ou `+` par l'IA s'affichent comme une vraie liste, au lieu d'une ligne qui commence par `*`
 - Éditeur : un titre ou un paragraphe suivi d'une liste ne se colle plus à la première puce après une sauvegarde puis une réouverture, et deux listes séparées par une ligne vide ne fusionnent plus
 - Éditeur : la ligne qui suit une puce ne se colle plus au `---` suivant, et une note sauvegardée puis rouverte garde les lignes vides entre ses paragraphes
+- Éditeur : le séparateur `---` entre deux parties de la note corrigée s'affiche comme un trait, au lieu de trois tirets
+- Éditeur : la ligne vide sous une liste n'est plus supprimée (le texte ou le trait suivant se collait à la dernière puce), l'écart au-dessus d'une liste n'est plus plus grand qu'une ligne vide, et le texte collé à une liste (« Exemple d'application : ») ne s'en sépare plus après une sauvegarde
+- Éditeur : la ligne vide qui suit une formule `$$` sur plusieurs lignes ne disparaît plus à la sauvegarde
 
 ---
 
