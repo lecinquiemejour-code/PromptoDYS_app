@@ -32,6 +32,7 @@ et la numérotation suit le sens du [Semantic Versioning](https://semver.org/lan
 - Éditeur : le séparateur `---` entre deux parties de la note corrigée s'affiche comme un trait, au lieu de trois tirets
 - Éditeur : la ligne vide sous une liste n'est plus supprimée (le texte ou le trait suivant se collait à la dernière puce), l'écart au-dessus d'une liste n'est plus plus grand qu'une ligne vide, et le texte collé à une liste (« Exemple d'application : ») ne s'en sépare plus après une sauvegarde
 - Éditeur : la ligne vide qui suit une formule `$$` sur plusieurs lignes ne disparaît plus à la sauvegarde
+- Éditeur : les sous-listes de la note corrigée (« Autres exemples : » puis ses exemples en retrait) restent en retrait avec leur propre puce, au lieu d'être mises au même niveau que la liste du dessus, et la sauvegarde ne les casse plus
 
 ---
 
